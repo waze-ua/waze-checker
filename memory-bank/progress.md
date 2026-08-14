@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-08-14 (evening) — full-detail Belarus scan + 12 checks live
+
+- Found and fixed the Features truncation trap: bboxes over ~0.08° silently
+  drop minor road types. Final grid: 0.08° (4 760 tiles incl. splits).
+- Full country scan at full detail: 648 768 alive segments, 184 408 km of
+  roads, first pass ≈ 30 min at politeness pace.
+- 12 checks implemented (10 enabled); country-wide problem counts:
+  without-speed 54 467, low-lock 40 898, speed-in-settlement 31 243,
+  reverse-only 6 353, route-alternate-with-city 5 504, name-without-city
+  495, unconnected-crossing 492, street-id-fragmentation 399 (M-1 split
+  into 16 IDs etc.), short-segment 142, new-segment 0 (updatedBy=-1 not
+  seen in current API).
+- Street model learned: Waze always sets a city on streets; "no city" =
+  city row with is_empty=true (fragmentation check normalizes this).
+- UI: viewport-scoped summary, Location column (city/street/speeds),
+  hover highlight on segments, i18n en/ru/uk.
+
 ## 2026-08-14 — MVP built end-to-end (M0–M7)
 
 - M0: branch `rewrite`, legacy removed, Memory Bank + `docs/waze-api.md`.
