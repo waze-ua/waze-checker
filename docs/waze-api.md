@@ -126,6 +126,16 @@ alone is fine.
 - Editor deep link: `https://www.waze.com/editor?env=row&lon=…&lat=…&zoom=…&segments=<id>`.
 - Editor profile: `https://www.waze.com/user/editor/<userName>`.
 
+## Bbox size limit (measured 2026-08-14)
+
+Features silently DROPS part of the data on large bboxes: a 0.4×0.4 deg
+fetch over Minsk returned 12 280 segments while the union of its four
+0.2-deg quarters returned 13 594 (≈10% loss, no error). A 0.2×0.2 deg
+fetch matches the union of its 0.1-deg quarters exactly (0 missing) even
+over dense Minsk. Conclusion: **0.2 deg is the safe maximum tile size**;
+never fetch larger bboxes for scanning, or removal detection will
+soft-delete segments that Waze simply omitted.
+
 ## Throttling
 
 Official limits are unknown. Operational experience shows ~100 ms delays
