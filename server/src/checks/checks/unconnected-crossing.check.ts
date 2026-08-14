@@ -32,6 +32,8 @@ export class UnconnectedCrossingCheck implements CheckDefinition {
       road_type_a: number;
       road_type_b: number;
       level: number;
+      street_name: string | null;
+      city_name: string | null;
       lon: number;
       lat: number;
     }[] = await this.ds.query(
@@ -43,9 +45,13 @@ export class UnconnectedCrossingCheck implements CheckDefinition {
               s1.road_type AS road_type_a,
               s2.road_type AS road_type_b,
               s1.level,
+              st.name AS street_name,
+              c.name AS city_name,
               ST_X(ipt.pt) AS lon,
               ST_Y(ipt.pt) AS lat
        FROM segments s1
+       LEFT JOIN streets st ON st.id = s1.primary_street_id
+       LEFT JOIN cities c ON c.id = st.city_id AND c.is_empty = false
        JOIN env ON s1.geom && env.box
        JOIN segments s2
          ON s2.id > s1.id
@@ -88,6 +94,8 @@ export class UnconnectedCrossingCheck implements CheckDefinition {
         roadTypeA: r.road_type_a,
         roadTypeB: r.road_type_b,
         level: r.level,
+        streetName: r.street_name,
+        cityName: r.city_name,
       },
     }));
   }

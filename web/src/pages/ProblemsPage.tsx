@@ -24,6 +24,7 @@ import {
 import { MapView } from '@/components/MapView'
 import {
   api,
+  ROAD_TYPE_NAMES,
   wmeSegmentUrl,
   type CheckInfo,
   type Paged,
@@ -37,6 +38,28 @@ const PROBLEMS_SOURCE = 'problems'
 export function checkLabel(code: string, fallback?: string): string {
   const key = `checks.${code}.label`
   return i18n.exists(key) ? i18n.t(key) : (fallback ?? code)
+}
+
+/** Human line about where the problem is and what is wrong there. */
+function problemLocation(p: Problem): { place: string; info: string } {
+  const d = p.details as Record<string, unknown>
+  const place = [d.cityName, d.streetName]
+    .filter((v): v is string => typeof v === 'string' && v.length > 0)
+    .join(', ')
+  if (p.checkCode === 'speed-in-settlement') {
+    const fwd = d.fwdMaxSpeed ?? '—'
+    const rev = d.revMaxSpeed ?? '—'
+    return { place, info: `${fwd} / ${rev} ${i18n.t('problems.kmh')}` }
+  }
+  if (p.checkCode === 'unconnected-crossing') {
+    const a = ROAD_TYPE_NAMES[Number(d.roadTypeA)] ?? d.roadTypeA
+    const b = ROAD_TYPE_NAMES[Number(d.roadTypeB)] ?? d.roadTypeB
+    return {
+      place,
+      info: `${a} × ${b}, ${i18n.t('problems.level')} ${d.level}`,
+    }
+  }
+  return { place, info: '' }
 }
 
 export function ProblemsPage() {
@@ -230,6 +253,7 @@ export function ProblemsPage() {
         <TableHeader>
           <TableRow>
             <TableHead>{t('problems.check')}</TableHead>
+            <TableHead>{t('problems.location')}</TableHead>
             <TableHead>{t('problems.segments')}</TableHead>
             <TableHead>{t('problems.statusCol')}</TableHead>
             <TableHead>{t('problems.detected')}</TableHead>
@@ -247,6 +271,19 @@ export function ProblemsPage() {
                     .join('\n')}
                 >
                   {checkLabel(p.checkCode)}
+                </TableCell>
+                <TableCell className="max-w-64">
+                  {(() => {
+                    const loc = problemLocation(p)
+                    return (
+                      <div>
+                        <div className="truncate">{loc.place || '—'}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {loc.info}
+                        </div>
+                      </div>
+                    )
+                  })()}
                 </TableCell>
                 <TableCell>
                   <a
