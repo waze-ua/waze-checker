@@ -1,0 +1,7 @@
+{
+  "permissions": { "defaultMode": "auto" },
+  "model": "sonnet",
+  "enabledPlugins": {
+    "banyan-memory-bank@banyan-memory-bank": false
+  }
+}
