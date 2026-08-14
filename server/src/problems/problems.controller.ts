@@ -70,11 +70,22 @@ export class ProblemsController {
   }
 
   @Get('problems/summary')
-  async summary() {
+  async summary(@Query('bbox') bbox?: string) {
+    let where = '';
+    let params: number[] = [];
+    if (bbox) {
+      const parts = bbox.split(',').map(Number);
+      if (parts.length !== 4 || parts.some((v) => !Number.isFinite(v))) {
+        throw new BadRequestException('bbox must be west,south,east,north');
+      }
+      where = 'WHERE geom_point && ST_MakeEnvelope($1, $2, $3, $4, 4326)';
+      params = parts;
+    }
     const rows: { check_code: string; status: string; count: string }[] =
       await this.problems.query(
         `SELECT check_code, status, count(*)::text AS count
-         FROM problems GROUP BY check_code, status`,
+         FROM problems ${where} GROUP BY check_code, status`,
+        params,
       );
     return rows.map((r) => ({
       checkCode: r.check_code,

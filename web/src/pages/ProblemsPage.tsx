@@ -58,8 +58,11 @@ export function ProblemsPage() {
   })
 
   const summary = useQuery({
-    queryKey: ['problems-summary'],
-    queryFn: () => api<ProblemSummaryRow[]>('/problems/summary'),
+    queryKey: ['problems-summary', bboxParam],
+    queryFn: () =>
+      api<ProblemSummaryRow[]>(
+        `/problems/summary${bboxParam ? `?bbox=${bboxParam}` : ''}`,
+      ),
     refetchInterval: 60_000,
   })
 
