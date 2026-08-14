@@ -34,6 +34,18 @@
 - PH2-007 Venue (POI/landmark) scanning — Features already returns `venues`
   with `venueLevel/venueFilter`; store and analyze later.
 
+- PH2-011 Official Belarus camera cross-check (user idea, 2026-08-14):
+  compare Waze cameras and average-speed zones against the official source
+  speed-control.by/equipment-ru.html. Feasibility verified live: the page
+  embeds three Yandex Map Constructor maps whose full data sits in the
+  widget HTML (`https://yandex.ru/map-widget/v1/?um=constructor:<id>`,
+  JSON config `userMap.features`): stationary sensors (points, id
+  1a6a98c1…), average-speed systems (72 LineString control zones, id
+  b9dca9f1…), monitoring equipment (id ca79079e…). Checks to build:
+  (a) official stationary camera with no Waze camera nearby (and vice
+  versa — fetch Features with `cameras=true`); (b) official average-speed
+  zone whose overlapping Waze segments lack the average-speed camera flag
+  (fwd/rev flags), and Waze-flagged segments outside any official zone.
 - PH2-010 "Rescan this tile now" action next to a problem — marks the
   covering scan tile pending and ticks it, so a fix made in WME resolves the
   problem immediately instead of waiting for the next full pass.
