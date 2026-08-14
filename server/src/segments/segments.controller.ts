@@ -46,6 +46,8 @@ export class SegmentsController {
     const skip = (Math.max(1, Number(page) || 1) - 1) * take;
     const qb = this.segments
       .createQueryBuilder('s')
+      .addSelect('ST_X(ST_PointOnSurface(s.geom))', 'point_lon')
+      .addSelect('ST_Y(ST_PointOnSurface(s.geom))', 'point_lat')
       .where('s.deleted_at IS NULL')
       .orderBy('s.id', 'ASC')
       .take(take)
@@ -63,9 +65,19 @@ export class SegmentsController {
       const types = roadType.split(',').map(Number).filter(Number.isFinite);
       if (types.length) qb.andWhere('s.road_type IN (:...types)', { types });
     }
-    const [items, total] = await qb.getManyAndCount();
+    const total = await qb.getCount();
+    const { entities, raw } = await qb.getRawAndEntities<{
+      point_lon: number;
+      point_lat: number;
+    }>();
     return {
-      items: items.map((s) => ({ ...s, geom: undefined, raw: undefined })),
+      items: entities.map((s, i) => ({
+        ...s,
+        geom: undefined,
+        raw: undefined,
+        lon: Number(raw[i]?.point_lon),
+        lat: Number(raw[i]?.point_lat),
+      })),
       total,
       page: Number(page),
       limit: take,

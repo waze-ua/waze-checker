@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import { CountryConfigService } from '../config/country-config.service';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import type {
   Bbox,
@@ -106,22 +107,39 @@ export class IngestService {
     private readonly cities: Repository<CityEntity>,
     @InjectRepository(ConnectionEntity)
     private readonly connections: Repository<ConnectionEntity>,
+    private readonly country: CountryConfigService,
   ) {}
+
+  /** A segment belongs to the scanned country iff its start point does. */
+  private inCountry(seg: WazeSegment): boolean {
+    const [lon, lat] = seg.geometry.coordinates[0];
+    return this.country.containsPoint(lon, lat);
+  }
 
   async ingestTile(
     data: WazeFeaturesResponse,
     bbox: Bbox,
   ): Promise<IngestStats> {
     const now = new Date();
-    const segs = data.segments?.objects ?? [];
+    const all = data.segments?.objects ?? [];
+    // Border tiles cross into neighboring countries — drop foreign segments.
+    const segs = all.filter((s) => this.inCountry(s));
+    if (segs.length < all.length) {
+      this.logger.log(
+        `Filtered out ${all.length - segs.length} foreign segment(s)`,
+      );
+    }
+    const keptIds = new Set(segs.map((s) => String(s.id)));
 
     await this.upsertCities(data, now);
     await this.upsertStreets(data, now);
     await this.upsertNodes(data, now);
     const { added, changed } = await this.upsertSegments(segs, now);
-    await this.upsertConnections(data, now);
+    await this.upsertConnections(data, now, keptIds);
     const removed = await this.detectRemovals(bbox, now);
 
+    // segmentCount drives saturation/empty-tile decisions — use the kept
+    // count so border tiles with only foreign roads get auto-disabled.
     return { segmentCount: segs.length, added, changed, removed };
   }
 
@@ -152,7 +170,12 @@ export class IngestService {
   }
 
   private async upsertNodes(data: WazeFeaturesResponse, now: Date) {
-    const objs = data.nodes?.objects ?? [];
+    const objs = (data.nodes?.objects ?? []).filter((n) =>
+      this.country.containsPoint(
+        n.geometry.coordinates[0],
+        n.geometry.coordinates[1],
+      ),
+    );
     for (const part of chunked(objs, CHUNK)) {
       if (!part.length) continue;
       const values = part.map((n) => ({
@@ -342,7 +365,11 @@ export class IngestService {
     return { added, changed };
   }
 
-  private async upsertConnections(data: WazeFeaturesResponse, now: Date) {
+  private async upsertConnections(
+    data: WazeFeaturesResponse,
+    now: Date,
+    keptIds: Set<string>,
+  ) {
     const conns = data.connections;
     if (!conns || typeof conns !== 'object' || Array.isArray(conns)) return;
     const rows: Partial<ConnectionEntity>[] = [];
@@ -352,6 +379,7 @@ export class IngestService {
     )) {
       const fm = keyRe.exec(fromKey);
       if (!fm || !targets || typeof targets !== 'object') continue;
+      if (!keptIds.has(fm[1])) continue;
       for (const [toKey, info] of Object.entries(targets)) {
         const tm = keyRe.exec(toKey);
         if (!tm) continue;

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -38,6 +39,7 @@ const statusVariant: Record<
 }
 
 function SessionCard() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [cookie, setCookie] = useState('')
@@ -50,7 +52,10 @@ function SessionCard() {
 
   const setSession = useMutation({
     mutationFn: (value: string) =>
-      api<SessionStatus>('/session', { method: 'POST', json: { cookie: value } }),
+      api<SessionStatus>('/session', {
+        method: 'POST',
+        json: { cookie: value },
+      }),
     onSuccess: () => {
       setOpen(false)
       setCookie('')
@@ -63,12 +68,8 @@ function SessionCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Waze session</CardTitle>
-        <CardDescription>
-          The scanner talks to Waze with your editor session (_web_session
-          cookie). WME login is passwordless, so the cookie is the only way in:
-          waze.com → DevTools → Application → Cookies → _web_session.
-        </CardDescription>
+        <CardTitle>{t('settings.session')}</CardTitle>
+        <CardDescription>{t('settings.sessionDesc')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {s && (
@@ -76,12 +77,14 @@ function SessionCard() {
             <Badge variant={statusVariant[s.status]}>{s.status}</Badge>
             {s.username && (
               <span className="text-sm">
-                {s.username} · rank {s.rank}
+                {s.username} · {t('settings.rank')} {s.rank}
               </span>
             )}
             {s.lastValidatedAt && (
               <span className="text-xs text-muted-foreground">
-                validated {new Date(s.lastValidatedAt).toLocaleString()}
+                {t('settings.validated', {
+                  date: new Date(s.lastValidatedAt).toLocaleString(),
+                })}
               </span>
             )}
           </div>
@@ -90,19 +93,18 @@ function SessionCard() {
           <p className="text-xs break-all text-destructive">{s.lastError}</p>
         )}
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button>Paste session cookie</Button>} />
+          <DialogTrigger
+            render={<Button>{t('settings.pasteCookie')}</Button>}
+          />
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Waze session cookie</DialogTitle>
-              <DialogDescription>
-                Paste the value of the _web_session cookie from www.waze.com.
-                The server validates it via /login/get and keeps it alive.
-              </DialogDescription>
+              <DialogTitle>{t('settings.cookieTitle')}</DialogTitle>
+              <DialogDescription>{t('settings.cookieDesc')}</DialogDescription>
             </DialogHeader>
             <Input
               value={cookie}
               onChange={(e) => setCookie(e.target.value)}
-              placeholder="_web_session value"
+              placeholder={t('settings.cookiePlaceholder')}
               data-testid="session-cookie-input"
             />
             {setSession.isError && (
@@ -115,7 +117,9 @@ function SessionCard() {
                 onClick={() => setSession.mutate(cookie)}
                 disabled={!cookie.trim() || setSession.isPending}
               >
-                {setSession.isPending ? 'Validating…' : 'Save'}
+                {setSession.isPending
+                  ? t('settings.validating')
+                  : t('common.save')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -126,6 +130,7 @@ function SessionCard() {
 }
 
 function ScannerCard() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const scanner = useQuery({
     queryKey: ['scanner'],
@@ -148,10 +153,8 @@ function ScannerCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Scanner</CardTitle>
-        <CardDescription>
-          Tile queue over the country polygon; a full pass is spread over days.
-        </CardDescription>
+        <CardTitle>{t('settings.scanner')}</CardTitle>
+        <CardDescription>{t('settings.scannerDesc')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {st && (
@@ -162,11 +165,13 @@ function ScannerCard() {
                   {k}: {v}
                 </Badge>
               ))}
-              <Badge variant="outline">disabled: {st.disabledTiles}</Badge>
+              <Badge variant="outline">
+                {t('settings.disabled')}: {st.disabledTiles}
+              </Badge>
             </div>
             {st.lastTickResult && (
               <p className="text-xs text-muted-foreground">
-                last tick: {st.lastTickResult}
+                {t('settings.lastTick')}: {st.lastTickResult}
                 {st.lastTickAt &&
                   ` (${new Date(st.lastTickAt).toLocaleTimeString()})`}
               </p>
@@ -179,14 +184,14 @@ function ScannerCard() {
             onClick={() => reseed.mutate()}
             disabled={reseed.isPending}
           >
-            {reseed.isPending ? 'Seeding…' : 'Reseed tiles'}
+            {reseed.isPending ? t('settings.seeding') : t('settings.reseed')}
           </Button>
           <Button
             variant="outline"
             onClick={() => tick.mutate()}
             disabled={tick.isPending}
           >
-            {tick.isPending ? 'Scanning…' : 'Run tick now'}
+            {tick.isPending ? t('settings.scanning') : t('settings.runTick')}
           </Button>
         </div>
       </CardContent>
@@ -195,22 +200,21 @@ function ScannerCard() {
 }
 
 function ApiKeyCard() {
+  const { t } = useTranslation()
   const [key, setKey] = useState(getApiKey())
   const queryClient = useQueryClient()
   return (
     <Card>
       <CardHeader>
-        <CardTitle>API key</CardTitle>
-        <CardDescription>
-          The admin key of this instance (X-Api-Key). Stored in your browser.
-        </CardDescription>
+        <CardTitle>{t('settings.apiKey')}</CardTitle>
+        <CardDescription>{t('settings.apiKeyDesc')}</CardDescription>
       </CardHeader>
       <CardContent className="flex gap-2">
         <Input
           type="password"
           value={key}
           onChange={(e) => setKey(e.target.value)}
-          placeholder="admin API key"
+          placeholder={t('settings.apiKeyPlaceholder')}
           data-testid="api-key-input"
         />
         <Button
@@ -219,7 +223,7 @@ function ApiKeyCard() {
             void queryClient.invalidateQueries()
           }}
         >
-          Save
+          {t('common.save')}
         </Button>
       </CardContent>
     </Card>
@@ -227,9 +231,10 @@ function ApiKeyCard() {
 }
 
 export function SettingsPage() {
+  const { t } = useTranslation()
   return (
     <div className="grid max-w-3xl gap-4">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="text-2xl font-semibold">{t('settings.title')}</h1>
       <ApiKeyCard />
       <SessionCard />
       <ScannerCard />

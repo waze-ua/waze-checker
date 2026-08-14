@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Popup, type Map as MlMap, type GeoJSONSource } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
@@ -29,15 +30,27 @@ import {
   type Problem,
   type ProblemSummaryRow,
 } from '@/lib/api'
+import i18n from '@/lib/i18n'
 
 const PROBLEMS_SOURCE = 'problems'
 
+export function checkLabel(code: string, fallback?: string): string {
+  const key = `checks.${code}.label`
+  return i18n.exists(key) ? i18n.t(key) : (fallback ?? code)
+}
+
 export function ProblemsPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [check, setCheck] = useState<string>('all')
   const [status, setStatus] = useState<string>('open')
   const [page, setPage] = useState(1)
   const [map, setMap] = useState<MlMap | null>(null)
+  const [bbox, setBbox] = useState<[number, number, number, number] | null>(
+    null,
+  )
+
+  const bboxParam = bbox ? bbox.map((v) => v.toFixed(5)).join(',') : ''
 
   const checks = useQuery({
     queryKey: ['checks'],
@@ -51,12 +64,13 @@ export function ProblemsPage() {
   })
 
   const problems = useQuery({
-    queryKey: ['problems', check, status, page],
+    queryKey: ['problems', check, status, page, bboxParam],
     queryFn: () =>
       api<Paged<Problem>>(
         `/problems?page=${page}&limit=50` +
           (check !== 'all' ? `&check=${check}` : '') +
-          (status !== 'all' ? `&status=${status}` : ''),
+          (status !== 'all' ? `&status=${status}` : '') +
+          (bboxParam ? `&bbox=${bboxParam}` : ''),
       ),
   })
 
@@ -97,9 +111,9 @@ export function ProblemsPage() {
           .setLngLat([lon, lat])
           .setHTML(
             `<div style="font: 12px sans-serif">
-               <b>${props.checkCode}</b><br/>
-               segment ${props.segmentId}${props.secondarySegmentId ? ' + ' + props.secondarySegmentId : ''}<br/>
-               <a href="${wmeSegmentUrl(lon, lat, [props.segmentId, props.secondarySegmentId])}" target="_blank" rel="noreferrer">Open in WME</a>
+               <b>${checkLabel(props.checkCode)}</b><br/>
+               ${i18n.t('common.segment')} ${props.segmentId}${props.secondarySegmentId ? ' + ' + props.secondarySegmentId : ''}<br/>
+               <a href="${wmeSegmentUrl(lon, lat, [props.segmentId, props.secondarySegmentId])}" target="_blank" rel="noreferrer">${i18n.t('common.openInWme')}</a>
              </div>`,
           )
           .addTo(map)
@@ -126,7 +140,7 @@ export function ProblemsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Problems</h1>
+      <h1 className="text-2xl font-semibold">{t('problems.title')}</h1>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {(checks.data ?? []).map((c) => {
@@ -141,21 +155,34 @@ export function ProblemsPage() {
               }}
             >
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">{c.label}</CardTitle>
+                <CardTitle className="text-base">
+                  {checkLabel(c.code, c.label)}
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex gap-2">
                 <Badge variant={rec.open ? 'destructive' : 'outline'}>
-                  open: {rec.open ?? 0}
+                  {t('problems.open')}: {rec.open ?? 0}
                 </Badge>
-                <Badge variant="outline">approved: {rec.approved ?? 0}</Badge>
-                <Badge variant="outline">resolved: {rec.resolved ?? 0}</Badge>
+                <Badge variant="outline">
+                  {t('problems.approved')}: {rec.approved ?? 0}
+                </Badge>
+                <Badge variant="outline">
+                  {t('problems.resolved')}: {rec.resolved ?? 0}
+                </Badge>
               </CardContent>
             </Card>
           )
         })}
       </div>
 
-      <MapView className="h-80 w-full rounded-md border" onMap={setMap} />
+      <MapView
+        className="h-80 w-full rounded-md border"
+        onMap={setMap}
+        onMoveEnd={(b) => {
+          setBbox(b)
+          setPage(1)
+        }}
+      />
 
       <div className="flex gap-2">
         <Select
@@ -169,10 +196,10 @@ export function ProblemsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All checks</SelectItem>
+            <SelectItem value="all">{t('problems.allChecks')}</SelectItem>
             {(checks.data ?? []).map((c) => (
               <SelectItem key={c.code} value={c.code}>
-                {c.label}
+                {checkLabel(c.code, c.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -188,10 +215,10 @@ export function ProblemsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="open">open</SelectItem>
-            <SelectItem value="approved">approved</SelectItem>
-            <SelectItem value="resolved">resolved</SelectItem>
-            <SelectItem value="all">all</SelectItem>
+            <SelectItem value="open">{t('status.open')}</SelectItem>
+            <SelectItem value="approved">{t('status.approved')}</SelectItem>
+            <SelectItem value="resolved">{t('status.resolved')}</SelectItem>
+            <SelectItem value="all">{t('common.all')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -199,12 +226,11 @@ export function ProblemsPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Check</TableHead>
-            <TableHead>Segments</TableHead>
-            <TableHead>Details</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Detected</TableHead>
-            <TableHead>Actions</TableHead>
+            <TableHead>{t('problems.check')}</TableHead>
+            <TableHead>{t('problems.segments')}</TableHead>
+            <TableHead>{t('problems.statusCol')}</TableHead>
+            <TableHead>{t('problems.detected')}</TableHead>
+            <TableHead>{t('problems.actions')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -212,7 +238,13 @@ export function ProblemsPage() {
             const [lon, lat] = p.geomPoint.coordinates
             return (
               <TableRow key={p.id}>
-                <TableCell>{p.checkCode}</TableCell>
+                <TableCell
+                  title={Object.entries(p.details)
+                    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+                    .join('\n')}
+                >
+                  {checkLabel(p.checkCode)}
+                </TableCell>
                 <TableCell>
                   <a
                     className="text-primary underline"
@@ -227,14 +259,11 @@ export function ProblemsPage() {
                     {p.secondarySegmentId && ` + ${p.secondarySegmentId}`}
                   </a>
                 </TableCell>
-                <TableCell className="max-w-xs truncate text-xs">
-                  {JSON.stringify(p.details)}
-                </TableCell>
                 <TableCell>
                   <Badge
                     variant={p.status === 'open' ? 'destructive' : 'outline'}
                   >
-                    {p.status}
+                    {t(`status.${p.status}`)}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-xs">
@@ -249,7 +278,7 @@ export function ProblemsPage() {
                         patch.mutate({ id: p.id, status: 'approved' })
                       }
                     >
-                      Approve
+                      {t('common.approve')}
                     </Button>
                   )}
                   {p.status === 'approved' && (
@@ -258,7 +287,7 @@ export function ProblemsPage() {
                       variant="outline"
                       onClick={() => patch.mutate({ id: p.id, status: 'open' })}
                     >
-                      Reopen
+                      {t('common.reopen')}
                     </Button>
                   )}
                 </TableCell>
@@ -275,10 +304,10 @@ export function ProblemsPage() {
           disabled={page <= 1}
           onClick={() => setPage((p) => p - 1)}
         >
-          Prev
+          {t('common.prev')}
         </Button>
         <span className="text-sm">
-          page {page} · total {problems.data?.total ?? 0}
+          {t('common.page', { page, total: problems.data?.total ?? 0 })}
         </span>
         <Button
           variant="outline"
@@ -286,7 +315,7 @@ export function ProblemsPage() {
           disabled={(problems.data?.items.length ?? 0) < 50}
           onClick={() => setPage((p) => p + 1)}
         >
-          Next
+          {t('common.next')}
         </Button>
       </div>
     </div>

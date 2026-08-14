@@ -103,6 +103,9 @@ export interface SegmentListItem {
   updatedOn: string | null
   firstSeenAt: string
   lastSeenAt: string
+  /** Representative point (ST_PointOnSurface). */
+  lon: number
+  lat: number
 }
 
 export interface Paged<T> {

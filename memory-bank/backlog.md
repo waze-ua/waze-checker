@@ -13,6 +13,14 @@
   `managedAreas=true` / WME SDK) and filter problems by them. Refined: a
   user MAY paste their own cookie; then their Waze managed areas become
   available as ready-made zones.
+- PH2-009 Street identity fragmentation check (user, 2026-08-14): a through
+  road keeps one name but its street ID changes along the way — e.g. outside
+  a settlement the road name has street ID X; inside the settlement the
+  street is "улица Советская" with the road name as an alternate; past a
+  long settlement the same road name continues under street ID Y. Flag
+  groups of segments where the SAME street name (within the same city, and
+  also with no city at all) maps to DIFFERENT street IDs — highlight each
+  such name→multiple-IDs split so the editor can merge/fix naming.
 - PH2-008 Auth model: the admin logs into the admin area with a password and
   sets the MAIN Waze session — the whole-country scan always runs under this
   session only. Regular users get their own accounts; their cookies are never
@@ -26,6 +34,12 @@
 - PH2-007 Venue (POI/landmark) scanning — Features already returns `venues`
   with `venueLevel/venueFilter`; store and analyze later.
 
+- PH2-010 "Rescan this tile now" action next to a problem — marks the
+  covering scan tile pending and ticks it, so a fix made in WME resolves the
+  problem immediately instead of waiting for the next full pass.
+
 ## Tech debt
 
-(none yet)
+- TD-001 Per-tile ingest is not transactional: a crash between segment
+  upserts and change-log writes loses 'added'/'changed' rows (observed once
+  during the GeoJSON-typing bug).

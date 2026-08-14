@@ -1,15 +1,24 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { api, getApiKey, type SessionStatus } from '@/lib/api'
 
-const nav = [
-  { to: '/problems', label: 'Problems' },
-  { to: '/segments', label: 'Segments' },
-  { to: '/settings', label: 'Settings' },
+const LANGS = [
+  { code: 'en', label: 'EN' },
+  { code: 'ru', label: 'RU' },
+  { code: 'uk', label: 'UK' },
 ]
 
 function SessionBanner() {
+  const { t } = useTranslation()
   const session = useQuery({
     queryKey: ['session'],
     queryFn: () => api<SessionStatus>('/session/status'),
@@ -20,15 +29,21 @@ function SessionBanner() {
   if (!s || s.status === 'active') return null
   return (
     <div className="border-b border-destructive/30 bg-destructive/10 px-4 py-2 text-center text-sm text-destructive">
-      Waze session is {s.status} — scanning is paused.{' '}
+      {t('banner.sessionDead', { status: s.status })}{' '}
       <Link to="/settings" className="font-medium underline">
-        Paste a fresh cookie in Settings
+        {t('banner.goSettings')}
       </Link>
     </div>
   )
 }
 
 export function AppLayout() {
+  const { t, i18n } = useTranslation()
+  const nav = [
+    { to: '/problems', label: t('nav.problems') },
+    { to: '/segments', label: t('nav.segments') },
+    { to: '/settings', label: t('nav.settings') },
+  ]
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b">
@@ -52,6 +67,29 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
+          <div className="ml-auto">
+            <Select
+              value={i18n.resolvedLanguage ?? 'en'}
+              onValueChange={(v) => {
+                if (typeof v === 'string') void i18n.changeLanguage(v)
+              }}
+            >
+              <SelectTrigger
+                className="w-20"
+                size="sm"
+                data-testid="lang-switcher"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LANGS.map((l) => (
+                  <SelectItem key={l.code} value={l.code}>
+                    {l.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </header>
       <SessionBanner />

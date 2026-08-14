@@ -2,7 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { piecesFromGeoJson, type PolygonPiece } from '../scanner/geometry';
+import {
+  piecesFromGeoJson,
+  pointInPieces,
+  type PolygonPiece,
+} from '../scanner/geometry';
 
 export interface CountryRules {
   settlementExpectedSpeeds: number[];
@@ -54,5 +58,10 @@ export class CountryConfigService {
       );
     }
     return this.cachedPieces;
+  }
+
+  /** True when the point lies inside the country outline. */
+  containsPoint(lon: number, lat: number): boolean {
+    return pointInPieces(lon, lat, this.polygon);
   }
 }

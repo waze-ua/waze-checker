@@ -35,6 +35,7 @@ export class ProblemsController {
   async list(
     @Query('check') check?: string,
     @Query('status') status?: string,
+    @Query('bbox') bbox?: string,
     @Query('page') page = '1',
     @Query('limit') limit = '50',
   ) {
@@ -45,6 +46,18 @@ export class ProblemsController {
       .orderBy('p.first_detected_at', 'DESC')
       .take(take)
       .skip(skip);
+    if (bbox) {
+      const parts = bbox.split(',').map(Number);
+      if (parts.length !== 4 || parts.some((v) => !Number.isFinite(v))) {
+        throw new BadRequestException('bbox must be west,south,east,north');
+      }
+      qb.andWhere('p.geom_point && ST_MakeEnvelope(:w, :s, :e, :n, 4326)', {
+        w: parts[0],
+        s: parts[1],
+        e: parts[2],
+        n: parts[3],
+      });
+    }
     if (check) qb.andWhere('p.check_code = :check', { check });
     if (status) {
       if (!STATUSES.includes(status as ProblemStatus)) {

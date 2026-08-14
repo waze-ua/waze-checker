@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { Popup, type Map as MlMap, type GeoJSONSource } from 'maplibre-gl'
+import {
+  Marker,
+  Popup,
+  type Map as MlMap,
+  type GeoJSONSource,
+} from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,6 +35,7 @@ import {
 } from '@/lib/api'
 
 const SEGMENTS_SOURCE = 'segments'
+const HIGHLIGHT_LAYER = 'segments-highlight'
 /** segments.geojson is capped server-side at 0.3 deg bbox span. */
 const MIN_RENDER_ZOOM = 12
 
@@ -41,6 +48,7 @@ const ROAD_TYPE_COLORS: Record<number, string> = {
 }
 
 export function SegmentsPage() {
+  const { t } = useTranslation()
   const [map, setMap] = useState<MlMap | null>(null)
   const [bbox, setBbox] = useState<[number, number, number, number] | null>(
     null,
@@ -48,6 +56,7 @@ export function SegmentsPage() {
   const [zoom, setZoom] = useState(0)
   const [roadType, setRoadType] = useState<string>('all')
   const [page, setPage] = useState(1)
+  const hoverMarkerRef = useRef<Marker | null>(null)
 
   const bboxParam = bbox ? bbox.map((v) => v.toFixed(5)).join(',') : ''
 
@@ -85,12 +94,23 @@ export function SegmentsPage() {
           'line-color': [
             'match',
             ['get', 'roadType'],
-            ...Object.entries(ROAD_TYPE_COLORS).flatMap(([t, c]) => [
-              Number(t),
+            ...Object.entries(ROAD_TYPE_COLORS).flatMap(([rt, c]) => [
+              Number(rt),
               c,
             ]),
             '#3b82f6',
           ] as never,
+        },
+      })
+      map.addLayer({
+        id: HIGHLIGHT_LAYER,
+        type: 'line',
+        source: SEGMENTS_SOURCE,
+        filter: ['==', ['get', 'id'], ''],
+        paint: {
+          'line-width': 7,
+          'line-color': '#dc2626',
+          'line-opacity': 0.9,
         },
       })
       map.on('click', 'segments-lines', (e) => {
@@ -101,15 +121,16 @@ export function SegmentsPage() {
           .setLngLat(e.lngLat)
           .setHTML(
             `<div style="font: 12px sans-serif">
-               segment <b>${props.id}</b><br/>
+               ${t('common.segment')} <b>${props.id}</b><br/>
                ${ROAD_TYPE_NAMES[Number(props.roadType)] ?? props.roadType} ·
                fwd ${props.fwdMaxSpeed ?? '—'} / rev ${props.revMaxSpeed ?? '—'} km/h<br/>
-               <a href="${wmeSegmentUrl(e.lngLat.lng, e.lngLat.lat, [props.id])}" target="_blank" rel="noreferrer">Open in WME</a>
+               <a href="${wmeSegmentUrl(e.lngLat.lng, e.lngLat.lat, [props.id])}" target="_blank" rel="noreferrer">${t('common.openInWme')}</a>
              </div>`,
           )
           .addTo(map)
       })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map])
 
   useEffect(() => {
@@ -118,9 +139,23 @@ export function SegmentsPage() {
     src?.setData(geojson.data)
   }, [map, geojson.data])
 
+  const highlight = (s: SegmentListItem | null) => {
+    if (!map) return
+    if (map.getLayer(HIGHLIGHT_LAYER)) {
+      map.setFilter(HIGHLIGHT_LAYER, ['==', ['get', 'id'], s ? s.id : ''])
+    }
+    hoverMarkerRef.current?.remove()
+    hoverMarkerRef.current = null
+    if (s && Number.isFinite(s.lon) && Number.isFinite(s.lat)) {
+      hoverMarkerRef.current = new Marker({ color: '#dc2626' })
+        .setLngLat([s.lon, s.lat])
+        .addTo(map)
+    }
+  }
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Segments</h1>
+      <h1 className="text-2xl font-semibold">{t('segments.title')}</h1>
 
       <MapView
         className="h-96 w-full rounded-md border"
@@ -133,8 +168,7 @@ export function SegmentsPage() {
       />
       {zoom < MIN_RENDER_ZOOM && (
         <p className="text-xs text-muted-foreground">
-          Zoom in to see segment geometry on the map (min zoom {MIN_RENDER_ZOOM}
-          ).
+          {t('segments.zoomHint', { zoom: MIN_RENDER_ZOOM })}
         </p>
       )}
 
@@ -150,9 +184,9 @@ export function SegmentsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All road types</SelectItem>
-            {Object.entries(ROAD_TYPE_NAMES).map(([t, name]) => (
-              <SelectItem key={t} value={t}>
+            <SelectItem value="all">{t('segments.allRoadTypes')}</SelectItem>
+            {Object.entries(ROAD_TYPE_NAMES).map(([rt, name]) => (
+              <SelectItem key={rt} value={rt}>
                 {name}
               </SelectItem>
             ))}
@@ -163,19 +197,32 @@ export function SegmentsPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>ID</TableHead>
-            <TableHead>Road type</TableHead>
-            <TableHead>Speed fwd/rev</TableHead>
-            <TableHead>Length</TableHead>
-            <TableHead>Lock</TableHead>
-            <TableHead>Level</TableHead>
-            <TableHead>Last seen</TableHead>
+            <TableHead>{t('segments.id')}</TableHead>
+            <TableHead>{t('segments.roadType')}</TableHead>
+            <TableHead>{t('segments.speed')}</TableHead>
+            <TableHead>{t('segments.length')}</TableHead>
+            <TableHead>{t('segments.lock')}</TableHead>
+            <TableHead>{t('segments.level')}</TableHead>
+            <TableHead>{t('segments.lastSeen')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {(list.data?.items ?? []).map((s) => (
-            <TableRow key={s.id}>
-              <TableCell>{s.id}</TableCell>
+            <TableRow
+              key={s.id}
+              onMouseEnter={() => highlight(s)}
+              onMouseLeave={() => highlight(null)}
+            >
+              <TableCell>
+                <a
+                  className="text-primary underline"
+                  href={wmeSegmentUrl(s.lon, s.lat, [s.id])}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {s.id}
+                </a>
+              </TableCell>
               <TableCell>
                 <Badge variant="outline">
                   {ROAD_TYPE_NAMES[s.roadType] ?? s.roadType}
@@ -202,10 +249,10 @@ export function SegmentsPage() {
           disabled={page <= 1}
           onClick={() => setPage((p) => p - 1)}
         >
-          Prev
+          {t('common.prev')}
         </Button>
         <span className="text-sm">
-          page {page} · total {list.data?.total ?? 0}
+          {t('common.page', { page, total: list.data?.total ?? 0 })}
         </span>
         <Button
           variant="outline"
@@ -213,7 +260,7 @@ export function SegmentsPage() {
           disabled={(list.data?.items.length ?? 0) < 50}
           onClick={() => setPage((p) => p + 1)}
         >
-          Next
+          {t('common.next')}
         </Button>
       </div>
     </div>
