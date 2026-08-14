@@ -36,13 +36,14 @@ export class SegmentChangeEntity {
   @Column({ type: 'smallint', name: 'road_type' })
   roadType!: number;
 
+  /** GeoJSON Point — TypeORM serializes geometry columns via GeoJSON. */
   @Column({
     type: 'geometry',
     spatialFeatureType: 'Point',
     srid: 4326,
     name: 'geom_point',
   })
-  geomPoint!: string;
+  geomPoint!: { type: 'Point'; coordinates: [number, number] };
 
   @Column({ type: 'varchar', length: 16, default: 'new' })
   status!: SegmentChangeStatus;

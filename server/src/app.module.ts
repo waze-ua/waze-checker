@@ -7,6 +7,8 @@ import { HealthController } from './health.controller';
 import { WazeModule } from './waze/waze.module';
 import { WazeSessionModule } from './waze-session/waze-session.module';
 import { WazeDebugController } from './waze/waze-debug.controller';
+import { CountryConfigModule } from './config/country-config.module';
+import { ScannerModule } from './scanner/scanner.module';
 
 @Module({
   imports: [
@@ -21,8 +23,10 @@ import { WazeDebugController } from './waze/waze-debug.controller';
         synchronize: false,
       }),
     }),
+    CountryConfigModule,
     WazeModule,
     WazeSessionModule,
+    ScannerModule,
   ],
   controllers: [HealthController, WazeDebugController],
 })

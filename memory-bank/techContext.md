@@ -7,7 +7,7 @@
 | API server | NestJS 11, TypeScript, TypeORM 0.3 (migrations only, `synchronize: false`) |
 | Database | Postgres 16 + PostGIS (`postgis/postgis:16-3.4` image), one DB per country (`waze_checker_by`) |
 | Frontend | React 18 + Vite + TypeScript, Tailwind CSS + shadcn/ui (Radix), TanStack Query, react-router, MapLibre GL |
-| Deploy | docker-compose per country instance, nginx (SPA + `/api` proxy), certbot TLS on VPS |
+| Deploy | docker-compose per country instance, nginx (SPA + `/api` proxy), certbot TLS on VPS. Production host: `ster@95.128.71.94`, domain `waze-scanner.ster.by`, shared PostgreSQL service on the host — follow the layout of the other projects deployed there |
 | Upstream | Waze WME Descartes API (see `docs/waze-api.md`) |
 
 ## Development Commands

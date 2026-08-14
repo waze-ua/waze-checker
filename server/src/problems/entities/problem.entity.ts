@@ -35,13 +35,14 @@ export class ProblemEntity {
   @Column({ type: 'varchar', length: 191, name: 'dedupe_key', unique: true })
   dedupeKey!: string;
 
+  /** GeoJSON Point — TypeORM serializes geometry columns via GeoJSON. */
   @Column({
     type: 'geometry',
     spatialFeatureType: 'Point',
     srid: 4326,
     name: 'geom_point',
   })
-  geomPoint!: string;
+  geomPoint!: { type: 'Point'; coordinates: [number, number] };
 
   @Column({ type: 'jsonb', default: () => `'{}'` })
   details!: Record<string, unknown>;
