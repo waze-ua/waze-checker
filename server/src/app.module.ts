@@ -9,6 +9,9 @@ import { WazeSessionModule } from './waze-session/waze-session.module';
 import { WazeDebugController } from './waze/waze-debug.controller';
 import { CountryConfigModule } from './config/country-config.module';
 import { ScannerModule } from './scanner/scanner.module';
+import { ProblemsModule } from './problems/problems.module';
+import { SegmentsModule } from './segments/segments.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -27,6 +30,9 @@ import { ScannerModule } from './scanner/scanner.module';
     WazeModule,
     WazeSessionModule,
     ScannerModule,
+    ProblemsModule,
+    SegmentsModule,
+    SettingsModule,
   ],
   controllers: [HealthController, WazeDebugController],
 })

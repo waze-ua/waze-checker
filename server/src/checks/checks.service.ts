@@ -88,7 +88,10 @@ export class ChecksService {
             segmentId: f.segmentId,
             secondarySegmentId: f.secondarySegmentId ?? null,
             dedupeKey: key,
-            geomPoint: { type: 'Point' as const, coordinates: [f.lon, f.lat] as [number, number] },
+            geomPoint: {
+              type: 'Point' as const,
+              coordinates: [f.lon, f.lat] as [number, number],
+            },
             details: f.details,
             status: 'open',
             lastConfirmedAt: now,

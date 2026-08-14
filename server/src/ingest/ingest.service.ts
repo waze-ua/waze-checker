@@ -209,7 +209,10 @@ export class IngestService {
           changeType: 'added',
           changedFields: null,
           roadType: seg.roadType,
-          geomPoint: { type: 'Point' as const, coordinates: [p.lon, p.lat] as [number, number] },
+          geomPoint: {
+            type: 'Point' as const,
+            coordinates: [p.lon, p.lat] as [number, number],
+          },
         });
       } else if (prev.attrsHash !== hash) {
         changed += 1;
@@ -228,7 +231,10 @@ export class IngestService {
           changeType: 'changed',
           changedFields: diff,
           roadType: seg.roadType,
-          geomPoint: { type: 'Point' as const, coordinates: [p.lon, p.lat] as [number, number] },
+          geomPoint: {
+            type: 'Point' as const,
+            coordinates: [p.lon, p.lat] as [number, number],
+          },
         });
       } else {
         toTouch.push(id);
@@ -399,7 +405,10 @@ export class IngestService {
           changeType: 'removed' as const,
           changedFields: null,
           roadType: g.road_type,
-          geomPoint: { type: 'Point' as const, coordinates: [Number(g.lon), Number(g.lat)] as [number, number] },
+          geomPoint: {
+            type: 'Point' as const,
+            coordinates: [Number(g.lon), Number(g.lat)] as [number, number],
+          },
         })),
       ),
     );
