@@ -1,5 +1,51 @@
 # Backlog
 
+## Checks roadmap (from the legacy product + user ideas)
+
+Implemented: speed-in-settlement, unconnected-crossing.
+
+**Ready now** (need only data we already ingest; legacy SQL reference:
+`git show main:backend-php/application/models/api/Segment.php`):
+
+- CH-01 without-speed: drivable direction with no speed limit
+  (`fwd_direction AND fwd_max_speed IS NULL/0`, same for rev).
+- CH-02 low-lock: lockRank below the road-type minimum (Ramp/Minor Hwy < 2,
+  Freeway/Major Hwy < 3) — thresholds per-country config.
+- CH-03 short-segment: length < 5 m.
+- CH-04 name-without-city: street name contains a street word (улица/
+  проспект/переулок/проезд/площадь/шоссе/тракт/vulica…) but the street has
+  no city (legacy withNameWithoutCity).
+- CH-05 unpaved: flags in (16, 17, 48) — review flag semantics first.
+- CH-06 reverse-only: fwdDirection=false AND revDirection=true (B→A only —
+  should be normalized A→B in WME).
+- CH-07 toll-flag: fwd/revToll on a drivable direction (listing/review).
+- CH-08 new-segment: updatedBy = -1 (never touched since auto-creation) —
+  re-verify the sentinel value against the current API first.
+- CH-09 street-id-fragmentation (= PH2-009): same street name (same city or
+  no city) mapped to different street IDs along one road.
+- CH-10 route-number-alternate-with-city (user, 2026-08-14): a settlement
+  street (e.g. "улица Заречная" in a village) carries an ALTERNATE street
+  that is a route number (М1/Р23/Е30…). That alternate must be city-less:
+  flag alternates whose street name matches a route-number pattern but
+  whose street row has a city. Ideally also verify continuity — the
+  alternate's street ID should be the same street that enters and leaves
+  the settlement (ties into CH-09). Data needed: segments.street_ids jsonb
+  (already ingested) + streets/cities.
+
+**Blocked on connections completeness** (Features truncates `connections`
+on our tile sizes — re-verify payload on ≤0.08° tiles first, see
+docs/waze-api.md):
+
+- CH-11 not-connected: segment with no outgoing allowed turn (legacy
+  notConnected).
+- CH-12 without-turns: all outgoing turns disallowed in a drivable
+  direction (legacy withoutTurns; needs navigable=false rows).
+
+**Camera-related** (see PH2-011 for the official-source comparison):
+
+- CH-13 average-speed-camera listing: fwd/revFlags = 1 segments as a
+  browsable layer; cross-check against speed-control.by zones.
+
 ## Phase 2
 
 - PH2-001 Changes feed: `/changes` API + UI, approve flow, highlight
