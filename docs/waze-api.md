@@ -65,6 +65,36 @@ Code 100 = session dead/missing. Code 400 = invalid parameters.
 
 `users.objects[]`: `{id, userName, rank, globalEditor}` (rank is 0-based: 4 = level 5).
 
+### Connections shape (live-verified 2026-08-14)
+
+`connections` is NOT an `{objects: []}` collection but a nested map keyed by
+segment id + travel direction (`f` = A→B forward, `r` = B→A reverse):
+
+```json
+{
+  "60113192r": {
+    "312078416r": {
+      "navigable": true,
+      "restrictions": [],
+      "turnGuidance": null,
+      "instructionOpCode": null,
+      "mapEntityGuidance": [{"type": "TRAFFIC_LIGHT", "id": 2916052, "...": "..."}],
+      "junctionID": 50430,
+      "segmentPath": [79564180]
+    }
+  }
+}
+```
+
+Outer key = from-segment+direction, inner key = to-segment+entry-direction,
+`navigable: false` marks a forbidden turn (needed for the withoutTurns check).
+
+### Header quirk
+
+`GET /login/get` returns **HTTP 406** when the request carries
+`Accept: application/json` — send no Accept header at all. A User-Agent
+alone is fine.
+
 ## Authentication
 
 - WME login is now **passwordless**: email → verification code, or Google SSO.

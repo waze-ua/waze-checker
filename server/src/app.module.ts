@@ -4,6 +4,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import configuration from './config/configuration';
 import { HealthController } from './health.controller';
+import { WazeModule } from './waze/waze.module';
+import { WazeSessionModule } from './waze-session/waze-session.module';
+import { WazeDebugController } from './waze/waze-debug.controller';
 
 @Module({
   imports: [
@@ -18,7 +21,9 @@ import { HealthController } from './health.controller';
         synchronize: false,
       }),
     }),
+    WazeModule,
+    WazeSessionModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, WazeDebugController],
 })
 export class AppModule {}

@@ -129,8 +129,10 @@ export class InitSchema1755150000000 implements MigrationInterface {
         "from_segment_id" bigint NOT NULL,
         "from_dir" char(1) NOT NULL,
         "to_segment_id" bigint NOT NULL,
+        "to_dir" char(1) NOT NULL,
+        "navigable" boolean NOT NULL DEFAULT true,
         "last_seen_at" timestamptz NOT NULL,
-        PRIMARY KEY ("from_segment_id", "from_dir", "to_segment_id")
+        PRIMARY KEY ("from_segment_id", "from_dir", "to_segment_id", "to_dir")
       )
     `);
     await queryRunner.query(
