@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: waze
+      POSTGRES_PASSWORD: waze
+      POSTGRES_DB: waze_checker_by
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U waze -d waze_checker_by']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgresql://waze:waze@db:5432/waze_checker_by
+      PORT: '3000'
+      ADMIN_API_KEY: dev-key
+      COUNTRY: belarus
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - '127.0.0.1:8080:80'
+    depends_on:
+      - api
+
+volumes:
+  db-data:
