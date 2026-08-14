@@ -8,6 +8,31 @@
   "rules": {
     "settlementExpectedSpeeds": [40, 60],
     "settlementSpeedFlagAt": 90,
-    "checksEnabled": ["speed-in-settlement", "unconnected-crossing"]
+    "lockMinimums": { "3": 3, "6": 3, "4": 2, "7": 2 },
+    "streetNameWords": [
+      "улица",
+      "проспект",
+      "переулок",
+      "проезд",
+      "площадь",
+      "шоссе",
+      "тракт",
+      "вуліца",
+      "завулак",
+      "праспект"
+    ],
+    "routeNumberPattern": "^[МMРPЕEНH]-?[0-9]+",
+    "checksEnabled": [
+      "speed-in-settlement",
+      "unconnected-crossing",
+      "without-speed",
+      "low-lock",
+      "short-segment",
+      "name-without-city",
+      "reverse-only",
+      "new-segment",
+      "street-id-fragmentation",
+      "route-alternate-with-city"
+    ]
   }
 }

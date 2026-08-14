@@ -7,6 +7,7 @@ import { HealthController } from './health.controller';
 import { WazeModule } from './waze/waze.module';
 import { WazeSessionModule } from './waze-session/waze-session.module';
 import { WazeDebugController } from './waze/waze-debug.controller';
+import { ChecksModule } from './checks/checks.module';
 import { CountryConfigModule } from './config/country-config.module';
 import { ScannerModule } from './scanner/scanner.module';
 import { ProblemsModule } from './problems/problems.module';
@@ -29,6 +30,7 @@ import { SettingsModule } from './settings/settings.module';
     CountryConfigModule,
     WazeModule,
     WazeSessionModule,
+    ChecksModule,
     ScannerModule,
     ProblemsModule,
     SegmentsModule,

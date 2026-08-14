@@ -31,6 +31,47 @@ const en = {
       description:
         'Same-level segments that cross without a shared junction node',
     },
+    'without-speed': {
+      label: 'Missing speed limit',
+      description: 'Drivable direction without a speed limit',
+    },
+    'low-lock': {
+      label: 'Lock below minimum',
+      description: 'Lock rank lower than required for the road type',
+    },
+    'short-segment': {
+      label: 'Very short segment',
+      description: 'Segment shorter than 5 meters',
+    },
+    'name-without-city': {
+      label: 'Street name without a city',
+      description: 'Street-style name on a street that has no city',
+    },
+    unpaved: {
+      label: 'Unpaved segment',
+      description: 'Segment marked as unpaved',
+    },
+    'reverse-only': {
+      label: 'Reverse-only direction',
+      description: 'One-way B→A segment; should be normalized to A→B',
+    },
+    toll: {
+      label: 'Toll segment',
+      description: 'Segment with a toll flag',
+    },
+    'new-segment': {
+      label: 'Untouched auto-created segment',
+      description: 'Segment never edited since automatic creation',
+    },
+    'street-id-fragmentation': {
+      label: 'Same name, different street IDs',
+      description: 'One street name split across multiple street IDs',
+    },
+    'route-alternate-with-city': {
+      label: 'Route-number alternate with a city',
+      description:
+        'Alternate route-number street is bound to a city; it must be city-less',
+    },
   },
   problems: {
     title: 'Problems',
@@ -119,6 +160,47 @@ const ru: typeof en = {
       description:
         'Сегменты одного уровня пересекаются без общего узла-перекрёстка',
     },
+    'without-speed': {
+      label: 'Нет ограничения скорости',
+      description: 'Проезжее направление без ограничения скорости',
+    },
+    'low-lock': {
+      label: 'Блокировка ниже минимума',
+      description: 'Lock ниже требуемого для типа дороги',
+    },
+    'short-segment': {
+      label: 'Очень короткий сегмент',
+      description: 'Сегмент короче 5 метров',
+    },
+    'name-without-city': {
+      label: 'Название улицы без города',
+      description: 'Уличное название у улицы без населённого пункта',
+    },
+    unpaved: {
+      label: 'Грунтовая дорога',
+      description: 'Сегмент с флагом «без покрытия»',
+    },
+    'reverse-only': {
+      label: 'Направление только B→A',
+      description: 'Односторонний сегмент B→A; принято нормализовать в A→B',
+    },
+    toll: {
+      label: 'Платный сегмент',
+      description: 'Сегмент с флагом платности',
+    },
+    'new-segment': {
+      label: 'Нетронутый автосозданный сегмент',
+      description: 'Сегмент ни разу не редактировался после автосоздания',
+    },
+    'street-id-fragmentation': {
+      label: 'Одно название — разные ID улицы',
+      description: 'Одно название улицы разбито на несколько ID',
+    },
+    'route-alternate-with-city': {
+      label: 'Номер трассы в альтернативе с городом',
+      description:
+        'Альтернативное имя-номер трассы привязано к городу, а должно быть без города',
+    },
   },
   problems: {
     title: 'Проблемы',
@@ -206,6 +288,47 @@ const uk: typeof en = {
       label: "Нез'єднані сегменти, що перетинаються",
       description:
         "Сегменти одного рівня перетинаються без спільного вузла-перехрестя",
+    },
+    'without-speed': {
+      label: 'Немає обмеження швидкості',
+      description: 'Проїзний напрямок без обмеження швидкості',
+    },
+    'low-lock': {
+      label: 'Блокування нижче мінімуму',
+      description: 'Lock нижче потрібного для типу дороги',
+    },
+    'short-segment': {
+      label: 'Дуже короткий сегмент',
+      description: 'Сегмент коротший за 5 метрів',
+    },
+    'name-without-city': {
+      label: 'Назва вулиці без міста',
+      description: 'Вулична назва у вулиці без населеного пункту',
+    },
+    unpaved: {
+      label: 'Ґрунтова дорога',
+      description: 'Сегмент із прапорцем «без покриття»',
+    },
+    'reverse-only': {
+      label: 'Напрямок лише B→A',
+      description: 'Односторонній сегмент B→A; прийнято нормалізувати в A→B',
+    },
+    toll: {
+      label: 'Платний сегмент',
+      description: 'Сегмент із прапорцем платності',
+    },
+    'new-segment': {
+      label: 'Неторканий автостворений сегмент',
+      description: 'Сегмент жодного разу не редагувався після автостворення',
+    },
+    'street-id-fragmentation': {
+      label: 'Одна назва — різні ID вулиці',
+      description: 'Одна назва вулиці розбита на кілька ID',
+    },
+    'route-alternate-with-city': {
+      label: 'Номер траси в альтернативі з містом',
+      description:
+        "Альтернативне ім'я-номер траси прив'язане до міста, а має бути без міста",
     },
   },
   problems: {

@@ -3,6 +3,9 @@ import { DataSource } from 'typeorm';
 import type { CheckContext } from './check-definition';
 import { SpeedInSettlementCheck } from './checks/speed-in-settlement.check';
 import { UnconnectedCrossingCheck } from './checks/unconnected-crossing.check';
+import { WithoutSpeedCheck } from './checks/simple.checks';
+import { StreetIdFragmentationCheck } from './checks/street-id-fragmentation.check';
+import { RouteAlternateWithCityCheck } from './checks/route-alternate-with-city.check';
 
 /**
  * Integration tests against a real PostGIS (DATABASE_URL). Fixtures live in
@@ -20,6 +23,9 @@ const RULES = {
   settlementExpectedSpeeds: [40, 60],
   settlementSpeedFlagAt: 90,
   checksEnabled: ['speed-in-settlement', 'unconnected-crossing'],
+  lockMinimums: { '3': 3, '6': 3, '4': 2, '7': 2 },
+  streetNameWords: ['улица', 'проспект'],
+  routeNumberPattern: '^[МMРPЕEНH]-?[0-9]+',
 };
 const CTX: CheckContext = { bbox: BBOX, rules: RULES };
 
@@ -34,16 +40,19 @@ maybe('checks (integration)', () => {
     fromNode?: number | null;
     toNode?: number | null;
     fwdMaxSpeed?: number | null;
+    revMaxSpeed?: number | null;
     primaryStreet?: number | null;
+    streetIds?: number[];
   }) => {
     await ds.query(
       `INSERT INTO segments (
          id, geom, road_type, level, length_m, fwd_direction, rev_direction,
          fwd_max_speed, rev_max_speed, from_node_id, to_node_id,
-         primary_street_id, raw, attrs_hash, first_seen_at, last_seen_at
+         primary_street_id, street_ids, raw, attrs_hash,
+         first_seen_at, last_seen_at
        ) VALUES (
          $1, ST_GeomFromText($2, 4326), $3, $4, 100, true, true,
-         $5, NULL, $6, $7, $8, '{}', repeat('0', 64), now(), now()
+         $5, $6, $7, $8, $9, $10::jsonb, '{}', repeat('0', 64), now(), now()
        )`,
       [
         id(opts.n),
@@ -51,9 +60,11 @@ maybe('checks (integration)', () => {
         opts.roadType ?? 1,
         opts.level ?? 0,
         opts.fwdMaxSpeed ?? null,
+        opts.revMaxSpeed ?? opts.fwdMaxSpeed ?? null,
         opts.fromNode != null ? id(opts.fromNode) : null,
         opts.toNode != null ? id(opts.toNode) : null,
         opts.primaryStreet != null ? id(opts.primaryStreet) : null,
+        JSON.stringify((opts.streetIds ?? []).map((n) => id(n))),
       ],
     );
   };
@@ -71,8 +82,22 @@ maybe('checks (integration)', () => {
     await ds.query(
       `INSERT INTO streets (id, name, city_id, last_seen_at) VALUES
         ($1, 'Named St', $2, now()),
-        ($3, 'Nowhere Rd', $4, now())`,
-      [id(201), id(101), id(202), id(102)],
+        ($3, 'Nowhere Rd', $4, now()),
+        ($5, 'Main Road', NULL, now()),
+        ($6, 'Main Road', NULL, now()),
+        ($7, 'М1', $8, now()),
+        ($9, 'М2', NULL, now())`,
+      [
+        id(201),
+        id(101),
+        id(202),
+        id(102),
+        id(203),
+        id(204),
+        id(205),
+        id(101),
+        id(206),
+      ],
     );
 
     // Speed fixtures: 90 in a named city (flag), 60 in a named city (ok),
@@ -146,6 +171,62 @@ maybe('checks (integration)', () => {
       fromNode: 30,
       toNode: 31,
     });
+
+    // Street-id fragmentation: 'Main Road' (no city) split across streets
+    // 203 (three segments, canonical) and 204 (one segment, duplicate).
+    await insertSegment({
+      n: 20,
+      wkt: 'LINESTRING(20.000 40.025, 20.002 40.025)',
+      fwdMaxSpeed: 90,
+      primaryStreet: 203,
+      fromNode: 40,
+      toNode: 41,
+    });
+    await insertSegment({
+      n: 21,
+      wkt: 'LINESTRING(20.002 40.025, 20.004 40.025)',
+      fwdMaxSpeed: 90,
+      primaryStreet: 203,
+      fromNode: 41,
+      toNode: 42,
+    });
+    await insertSegment({
+      n: 22,
+      wkt: 'LINESTRING(20.004 40.025, 20.006 40.025)',
+      fwdMaxSpeed: 90,
+      primaryStreet: 203,
+      fromNode: 42,
+      toNode: 43,
+    });
+    await insertSegment({
+      n: 23,
+      wkt: 'LINESTRING(20.006 40.025, 20.008 40.025)',
+      fwdMaxSpeed: 90,
+      primaryStreet: 204,
+      fromNode: 43,
+      toNode: 44,
+    });
+
+    // Route alternate: segment 24 carries alternate 'М1' bound to Testville
+    // (flag) while segment 25 carries city-less 'М2' (fine).
+    await insertSegment({
+      n: 24,
+      wkt: 'LINESTRING(20.010 40.027, 20.012 40.027)',
+      fwdMaxSpeed: 60,
+      primaryStreet: 201,
+      streetIds: [205],
+      fromNode: 45,
+      toNode: 46,
+    });
+    await insertSegment({
+      n: 25,
+      wkt: 'LINESTRING(20.012 40.027, 20.014 40.027)',
+      fwdMaxSpeed: 60,
+      primaryStreet: 201,
+      streetIds: [206],
+      fromNode: 46,
+      toNode: 47,
+    });
   });
 
   afterAll(async () => {
@@ -162,6 +243,34 @@ maybe('checks (integration)', () => {
     expect(ids).toEqual([id(1)]);
     expect(findings[0].details.cityName).toBe('Testville');
     expect(findings[0].details.fwdMaxSpeed).toBe(90);
+  });
+
+  test('without-speed flags drivable segments lacking limits', async () => {
+    const check = new WithoutSpeedCheck(ds);
+    const findings = await check.run(CTX);
+    const ids = new Set(findings.map((f) => f.segmentId));
+    for (const n of [10, 11, 12, 13, 14, 15]) expect(ids.has(id(n))).toBe(true);
+    for (const n of [1, 2, 3, 20, 24]) expect(ids.has(id(n))).toBe(false);
+  });
+
+  test('street-id-fragmentation flags the minority street id', async () => {
+    const check = new StreetIdFragmentationCheck(ds);
+    const findings = await check.run(CTX);
+    const ours = findings.filter((f) => f.details.streetName === 'Main Road');
+    expect(ours).toHaveLength(1);
+    expect(ours[0].segmentId).toBe(id(23));
+    expect(ours[0].secondarySegmentId).toBe(id(20));
+    expect(ours[0].details.duplicateStreetId).toBe(id(204));
+    expect(ours[0].details.canonicalStreetId).toBe(id(203));
+  });
+
+  test('route-alternate-with-city flags city-bound route numbers only', async () => {
+    const check = new RouteAlternateWithCityCheck(ds);
+    const findings = await check.run(CTX);
+    expect(findings).toHaveLength(1);
+    expect(findings[0].segmentId).toBe(id(24));
+    expect(findings[0].details.alternates).toEqual(['М1']);
+    expect(findings[0].details.cityName).toBe('Testville');
   });
 
   test('unconnected-crossing flags the X pair only', async () => {

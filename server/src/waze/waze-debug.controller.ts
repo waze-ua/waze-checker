@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ApiKeyGuard } from '../common/api-key.guard';
 import { WazeSessionService } from '../waze-session/waze-session.service';
+import { ChecksService } from '../checks/checks.service';
 import { WazeClientService } from './waze-client.service';
 import type { WazeCollection } from './waze-features.types';
 
@@ -28,7 +29,25 @@ export class WazeDebugController {
   constructor(
     private readonly waze: WazeClientService,
     private readonly sessions: WazeSessionService,
+    private readonly checks: ChecksService,
   ) {}
+
+  /** Re-run all enabled checks over an arbitrary bbox (no fetching). */
+  @Post('run-checks')
+  async runChecks(@Body() body: DebugFeaturesDto) {
+    const { west, south, east, north } = body;
+    if ([west, south, east, north].some((v) => typeof v !== 'number')) {
+      throw new BadRequestException('west, south, east, north are required');
+    }
+    const startedAt = Date.now();
+    await this.checks.runForBbox({
+      west: west!,
+      south: south!,
+      east: east!,
+      north: north!,
+    });
+    return { ok: true, tookMs: Date.now() - startedAt };
+  }
 
   @Post('features')
   async features(@Body() body: DebugFeaturesDto) {

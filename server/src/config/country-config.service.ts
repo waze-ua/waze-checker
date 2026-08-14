@@ -12,6 +12,12 @@ export interface CountryRules {
   settlementExpectedSpeeds: number[];
   settlementSpeedFlagAt: number;
   checksEnabled: string[];
+  /** roadType -> minimum lockRank (low-lock check). */
+  lockMinimums?: Record<string, number>;
+  /** Words that mark a street-style name (name-without-city check). */
+  streetNameWords?: string[];
+  /** Regex for route numbers like М1/Р23/Е30 (route-alternate checks). */
+  routeNumberPattern?: string;
 }
 
 export interface CountryConfig {

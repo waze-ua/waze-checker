@@ -46,20 +46,41 @@ function problemLocation(p: Problem): { place: string; info: string } {
   const place = [d.cityName, d.streetName]
     .filter((v): v is string => typeof v === 'string' && v.length > 0)
     .join(', ')
-  if (p.checkCode === 'speed-in-settlement') {
-    const fwd = d.fwdMaxSpeed ?? '—'
-    const rev = d.revMaxSpeed ?? '—'
-    return { place, info: `${fwd} / ${rev} ${i18n.t('problems.kmh')}` }
-  }
-  if (p.checkCode === 'unconnected-crossing') {
-    const a = ROAD_TYPE_NAMES[Number(d.roadTypeA)] ?? d.roadTypeA
-    const b = ROAD_TYPE_NAMES[Number(d.roadTypeB)] ?? d.roadTypeB
-    return {
-      place,
-      info: `${a} × ${b}, ${i18n.t('problems.level')} ${d.level}`,
+  switch (p.checkCode) {
+    case 'speed-in-settlement':
+    case 'without-speed':
+      return {
+        place,
+        info: `${d.fwdMaxSpeed ?? '—'} / ${d.revMaxSpeed ?? '—'} ${i18n.t('problems.kmh')}`,
+      }
+    case 'unconnected-crossing': {
+      const a = ROAD_TYPE_NAMES[Number(d.roadTypeA)] ?? d.roadTypeA
+      const b = ROAD_TYPE_NAMES[Number(d.roadTypeB)] ?? d.roadTypeB
+      return {
+        place,
+        info: `${a} × ${b}, ${i18n.t('problems.level')} ${d.level}`,
+      }
     }
+    case 'low-lock':
+      return {
+        place,
+        info: `${ROAD_TYPE_NAMES[Number(d.roadType)] ?? d.roadType}: lock ${d.lockRank} < ${d.requiredLock}`,
+      }
+    case 'short-segment':
+      return { place, info: `${d.lengthM} m` }
+    case 'route-alternate-with-city':
+      return {
+        place,
+        info: Array.isArray(d.alternates) ? d.alternates.join(', ') : '',
+      }
+    case 'street-id-fragmentation':
+      return {
+        place: (d.streetName as string) ?? place,
+        info: `${d.cityName ?? '—'} · ID ${d.duplicateStreetId} (${d.duplicateSegments}) vs ${d.canonicalStreetId} (${d.canonicalSegments})`,
+      }
+    default:
+      return { place, info: '' }
   }
-  return { place, info: '' }
 }
 
 export function ProblemsPage() {
