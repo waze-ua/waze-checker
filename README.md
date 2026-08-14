@@ -1,84 +1,45 @@
 # waze-checker
 
-## Prerequisites
+Country-wide Waze map quality scanner and analyzer (full rewrite — this
+branch replaces the legacy PHP/Ember product that lives on `main`).
 
-You will need the following things properly installed on your computer.
+The tool periodically downloads the Waze editable map graph (segments, nodes,
+turn connections) for a configured country through the WME Descartes API,
+stores it in PostGIS, runs quality checks, and serves an admin SPA with the
+problem list, segment browser, and deep links back into the Waze Map Editor.
 
-* [Git](https://git-scm.com/)
-* [Node.js](https://nodejs.org/) ([nvm](https://github.com/creationix/nvm))
-* [Ember CLI](https://ember-cli.com/)
-* [PhantomJS](http://phantomjs.org/)
-* php ^7.2
-* nginx
-* mysql
-* [Composer](https://getcomposer.org/)
+## Layout
 
-## Installation
+| Path | What |
+|---|---|
+| `server/` | NestJS 11 API + scanner (TypeORM, Postgres 16 + PostGIS) |
+| `web/` | React 18 + Vite admin SPA (Tailwind + shadcn/ui, MapLibre GL) |
+| `deploy/` | docker-compose + nginx, one instance per country |
+| `docs/` | `waze-api.md` (verified API facts), architecture notes, runbook |
+| `memory-bank/` | project knowledge base for the AI workflow commands |
 
-* `git clone git@gitlab.com:ixxvivxxi/waze-checker.git`
-### backend
-* `cd waze-checker/backend-php`
-* `composer install`
-* change database config `backend-php/application/config/database.php`:
+## MVP scope
+
+- Scanner for Belarus (config-driven: new country = new JSON + GeoJSON, no code)
+- Checks: speed limits in settlements (expected 60/40, flag ≥ 90) and
+  unconnected same-level crossing segments
+- Admin pages: Settings (Waze session, scanner control), Problems, Segments
+
+## Waze authentication
+
+WME login is passwordless (email code / Google SSO), so the scanner cannot
+log in by itself. Paste your `_web_session` cookie in Settings once — the
+server validates it via `/login/get`, shows your editor name/rank, and keeps
+the session alive. When it eventually dies, the UI shows a banner and pauses
+scanning until you paste a fresh one. See `docs/waze-api.md`.
+
+## Development
+
+```bash
+# API
+cd server && npm install && npm run start:dev
+# SPA
+cd web && npm install && npm run dev
+# Full stack
+docker compose up
 ```
-	'hostname' => 'localhost',
-	'username' => 'username',
-	'password' => 'password',
-	'database' => 'database',
-```
-* `git update-index --assume-unchanged backend-php/application/config/database.php`
-* nginx config: 
-`sudo nano /etc/nginx/sites-enabled/waze-checker.local`
-```
-server {
-     listen 80;
-
-     root /path-to-project/waze-checker/backend-php/public;
-     index index.php index.html index.htm;
-
-     server_name waze-checker.local;
-
-     location / {
-        try_files $uri $uri/ /index.php$is_args$args;
-     }
-
-     location ~ ^/assets/.*\.php$ {
-        deny all;
-     }
-
-     location ~ \.php$ {
-         include snippets/fastcgi-php.conf;
-         fastcgi_pass unix:/var/run/php/php7.2-fpm.sock;
-         fastcgi_read_timeout 300;
-     }
-
-     location ~ /\. {
-         deny all;
-     }
- }
- ```
-* `sudo ln -s /etc/nginx/sites-available/waze-checker.local /etc/nginx/sites-enabled/`
-* add to /etc/hosts: `127.0.0.1 waze-checker.local`
-* `sudo systemctl reload nginx`
-* run migrations [http://waze-checker.local/api/update](http://waze-checker.local/api/update)
-
-### frontend
-* install node.js with [nvm](https://github.com/creationix/nvm)
-* install ember.js (2.18) `npm install -g ember-cli@2.18.2`
-* `cd waze-checker/frontend`
-* `npm install`
-* [get google map API Key](https://developers.google.com/maps/documentation/javascript/get-api-key) 
-* change environment config `frontend/config/environment.js`:
-```javascript
-var ENV = {
-    googleMapKey: 'APIKey',
-}
-```
-* `git update-index --assume-unchanged frontend/config/environment.js`
-* `ember s`
-* Visit app at [http://localhost:4200](http://localhost:4200).
-
-## Building
-* change `build.conf` with you settings
-* `git update-index --assume-unchanged build.conf`
-* `./build.sh`
