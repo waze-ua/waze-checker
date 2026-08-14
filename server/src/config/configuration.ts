@@ -32,7 +32,12 @@ export default (): AppConfig => ({
   requestDelayMs: Math.max(0, Number(process.env.REQUEST_DELAY_MS ?? 150)),
   httpTimeoutMs: Math.max(1000, Number(process.env.HTTP_TIMEOUT_MS ?? 45000)),
   scanCron: process.env.SCAN_CRON ?? '',
-  scanFullPassDays: Math.max(1, Number(process.env.SCAN_FULL_PASS_DAYS ?? 7)),
+  // Fractional values allowed (0.2 = full pass in ~5 hours); the Waze
+  // request delay still applies between fetches.
+  scanFullPassDays: Math.max(
+    0.05,
+    Number(process.env.SCAN_FULL_PASS_DAYS ?? 7),
+  ),
   scanTilesPerRun: Math.max(1, Number(process.env.SCAN_TILES_PER_RUN ?? 1)),
   scanRescanAfterMs: Math.max(
     60_000,
@@ -42,5 +47,5 @@ export default (): AppConfig => ({
     100,
     Number(process.env.SCANNER_SATURATED_AT ?? 3000),
   ),
-  maxQuadDepth: Math.max(0, Number(process.env.MAX_QUAD_DEPTH ?? 6)),
+  maxQuadDepth: Math.max(0, Number(process.env.MAX_QUAD_DEPTH ?? 8)),
 });

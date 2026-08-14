@@ -67,8 +67,20 @@ export class ScannerService implements OnApplicationBootstrap {
     this.logger.log('Scanner scheduled with self-pacing spread');
   }
 
-  /** Tick delay so a full pass over the queue takes scanFullPassDays. */
+  /**
+   * Tick delay. While a backlog of never-scanned (pending/failed) tiles
+   * exists — e.g. after the initial seed or a quad-split wave — drain it at
+   * request-politeness speed. Once the queue is in steady state, spread
+   * re-scans so a full pass takes scanFullPassDays.
+   */
   private async spreadDelayMs(): Promise<number> {
+    const backlog = await this.tiles
+      .createQueryBuilder('t')
+      .where('t.auto_scan_disabled = false')
+      .andWhere(`t.status IN ('pending', 'failed')`)
+      .getCount();
+    if (backlog > 0) return MIN_SPREAD_DELAY_MS;
+
     const tileCount = Math.max(
       1,
       await this.tiles.count({ where: { autoScanDisabled: false } }),

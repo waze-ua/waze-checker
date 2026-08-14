@@ -3,7 +3,7 @@
   "name": "Belarus",
   "wazeServer": "row-Descartes",
   "polygonFile": "belarus.geojson",
-  "seedCellDeg": 0.05,
+  "seedCellDeg": 0.4,
   "roadTypes": [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 16, 17, 18, 19, 20, 22],
   "rules": {
     "settlementExpectedSpeeds": [40, 60],
