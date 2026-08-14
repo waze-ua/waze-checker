@@ -128,13 +128,34 @@ alone is fine.
 
 ## Bbox size limit (measured 2026-08-14)
 
-Features silently DROPS part of the data on large bboxes: a 0.4×0.4 deg
-fetch over Minsk returned 12 280 segments while the union of its four
-0.2-deg quarters returned 13 594 (≈10% loss, no error). A 0.2×0.2 deg
-fetch matches the union of its 0.1-deg quarters exactly (0 missing) even
-over dense Minsk. Conclusion: **0.2 deg is the safe maximum tile size**;
-never fetch larger bboxes for scanning, or removal detection will
-soft-delete segments that Waze simply omitted.
+Features silently DROPS minor road types (Street, Private Road, Parking
+Lot Road, …) once the requested bbox exceeds a size threshold — with no
+error and regardless of the `roadTypes` parameter. Measured on one spot
+(Brest region), full road-type list requested:
+
+| bbox span | segments returned | complete? |
+|---|---|---|
+| 0.02° | 448 | yes |
+| 0.04° | 1 775 | yes |
+| 0.06° | 4 388 | yes |
+| **0.08°** | **8 388** | **yes** |
+| 0.10° | 1 880 (!) | no — minor types dropped |
+| 0.40° (Minsk) | 12 280 vs 13 594 in quarters | no (~10% loss) |
+
+Cross-checked over dense central Minsk: a 0.08° tile returns exactly the
+union of its four 0.04° quarters (9 609 = 9 609, 0 missing).
+
+Conclusion: **0.08 deg is the safe maximum tile size** (~8.9 km at 53°N —
+matching the ~6 km grid the legacy scanner used empirically). Fetching
+larger bboxes makes removal detection soft-delete segments Waze merely
+omitted. Comparing two truncated levels (e.g. 0.2 vs 0.1 quarters) shows
+no difference — completeness must be verified against sub-threshold
+windows.
+
+Open question: `connections` looks heavily truncated on large bboxes as
+well (911 rows after a whole-country pass on 0.2° tiles). Verify the
+connections payload size on ≤0.08° tiles before building turn-based
+checks (withoutTurns / notConnected).
 
 ## Throttling
 
