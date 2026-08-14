@@ -37,8 +37,8 @@ export class ChecksService {
     return this.registry.filter((c) => enabled.has(c.code));
   }
 
-  /** Run all enabled checks for a scanned tile bbox and sync problems. */
-  async runForBbox(bbox: Bbox): Promise<void> {
+  /** Run enabled checks (optionally a subset) for a bbox and sync problems. */
+  async runForBbox(bbox: Bbox, only?: string[]): Promise<void> {
     const buffered: Bbox = {
       west: bbox.west - BBOX_BUFFER_DEG,
       south: bbox.south - BBOX_BUFFER_DEG,
@@ -46,7 +46,10 @@ export class ChecksService {
       north: bbox.north + BBOX_BUFFER_DEG,
     };
     const rules = this.country.country.rules;
-    for (const check of this.enabledChecks()) {
+    const checks = this.enabledChecks().filter(
+      (c) => !only || only.includes(c.code),
+    );
+    for (const check of checks) {
       try {
         const findings = await check.run({ bbox: buffered, rules });
         await this.syncProblems(check.code, buffered, findings);

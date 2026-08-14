@@ -16,6 +16,8 @@ interface DebugFeaturesDto {
   south?: number;
   east?: number;
   north?: number;
+  /** Optional subset of check codes for run-checks. */
+  checks?: string[];
 }
 
 const DEFAULT_ROAD_TYPES = [
@@ -40,12 +42,12 @@ export class WazeDebugController {
       throw new BadRequestException('west, south, east, north are required');
     }
     const startedAt = Date.now();
-    await this.checks.runForBbox({
-      west: west!,
-      south: south!,
-      east: east!,
-      north: north!,
-    });
+    await this.checks.runForBbox(
+      { west: west!, south: south!, east: east!, north: north! },
+      Array.isArray(body.checks) && body.checks.length
+        ? body.checks
+        : undefined,
+    );
     return { ok: true, tookMs: Date.now() - startedAt };
   }
 
