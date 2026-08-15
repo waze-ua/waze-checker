@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { WazeCameraEntity } from '../cameras/waze-camera.entity';
 import { CityEntity } from './entities/city.entity';
 import { ConnectionEntity } from './entities/connection.entity';
 import { NodeEntity } from './entities/node.entity';
@@ -17,6 +18,7 @@ import { IngestService } from './ingest.service';
       StreetEntity,
       CityEntity,
       ConnectionEntity,
+      WazeCameraEntity,
     ]),
   ],
   providers: [IngestService],

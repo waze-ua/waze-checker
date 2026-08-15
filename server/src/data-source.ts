@@ -11,7 +11,10 @@ import { SegmentChangeEntity } from './ingest/entities/segment-change.entity';
 import { ProblemEntity } from './problems/entities/problem.entity';
 import { WazeSessionEntity } from './waze-session/waze-session.entity';
 import { AppSettingEntity } from './settings/app-setting.entity';
+import { OfficialCameraEntity } from './cameras/official-camera.entity';
+import { WazeCameraEntity } from './cameras/waze-camera.entity';
 import { InitSchema1755150000000 } from './migrations/1755150000000-InitSchema';
+import { CameraTables1755250000000 } from './migrations/1755250000000-CameraTables';
 
 dotenv.config();
 
@@ -27,13 +30,15 @@ export const allEntities = [
   ProblemEntity,
   WazeSessionEntity,
   AppSettingEntity,
+  OfficialCameraEntity,
+  WazeCameraEntity,
 ];
 
 export default new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
   entities: allEntities,
-  migrations: [InitSchema1755150000000],
+  migrations: [InitSchema1755150000000, CameraTables1755250000000],
   synchronize: false,
   logging: false,
 });

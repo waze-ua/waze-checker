@@ -2,7 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WazeClientService } from '../waze/waze-client.service';
+import {
+  SessionExpiredError,
+  WazeClientService,
+} from '../waze/waze-client.service';
+import { CountryConfigService } from '../config/country-config.service';
 import { WazeSessionEntity, WazeSessionStatus } from './waze-session.entity';
 
 export interface SessionStatus {
@@ -21,7 +25,36 @@ export class WazeSessionService {
     @InjectRepository(WazeSessionEntity)
     private readonly repo: Repository<WazeSessionEntity>,
     private readonly waze: WazeClientService,
+    private readonly country: CountryConfigService,
   ) {}
+
+  /**
+   * /login/get can report login=true while Descartes already rejects the
+   * cookie (observed live: a 24h-old rolled cookie). The authoritative
+   * probe is a tiny Features fetch.
+   */
+  private async probeFeatures(
+    cookie: string,
+    csrfToken: string | null,
+  ): Promise<'ok' | 'expired'> {
+    const [lon, lat] = this.country.polygon[0].outer[0];
+    try {
+      await this.waze.fetchFeatures(
+        {
+          west: lon - 0.005,
+          south: lat - 0.005,
+          east: lon + 0.005,
+          north: lat + 0.005,
+        },
+        cookie,
+        { roadTypes: [2, 3, 6, 7], csrfToken },
+      );
+      return 'ok';
+    } catch (err) {
+      if (err instanceof SessionExpiredError) return 'expired';
+      throw err;
+    }
+  }
 
   async current(): Promise<WazeSessionEntity | null> {
     return this.repo.findOne({ where: {}, order: { createdAt: 'DESC' } });
@@ -64,6 +97,15 @@ export class WazeSessionService {
   ): Promise<SessionStatus> {
     const trimmed = cookie.trim();
     const result = await this.waze.loginGet(trimmed, csrfToken ?? null);
+    let ok = result.ok;
+    let error = result.ok ? null : (result.error ?? 'validation failed');
+    if (ok) {
+      const probe = await this.probeFeatures(trimmed, csrfToken ?? null);
+      if (probe === 'expired') {
+        ok = false;
+        error = 'login/get accepted the cookie but Features rejects it';
+      }
+    }
 
     // Single-row model: replace whatever was stored before.
     await this.repo.clear();
@@ -73,9 +115,9 @@ export class WazeSessionService {
       username: result.username ?? null,
       wazeUserId: result.userId != null ? String(result.userId) : null,
       rank: result.rank ?? null,
-      status: result.ok ? 'active' : 'invalid',
+      status: ok ? 'active' : 'invalid',
       lastValidatedAt: new Date(),
-      lastError: result.ok ? null : (result.error ?? 'validation failed'),
+      lastError: error,
     });
     await this.repo.save(row);
     this.logger.log(
@@ -113,10 +155,19 @@ export class WazeSessionService {
           this.logger.log('Waze rolled the session cookie; persisting');
           row.cookie = result.rolledCookie;
         }
-        row.status = 'active';
-        row.username = result.username ?? row.username;
-        row.rank = result.rank ?? row.rank;
-        row.lastError = null;
+        // login/get lies near end-of-life — verify against Features too.
+        const probe = await this.probeFeatures(row.cookie, row.csrfToken);
+        if (probe === 'ok') {
+          row.status = 'active';
+          row.username = result.username ?? row.username;
+          row.rank = result.rank ?? row.rank;
+          row.lastError = null;
+        } else {
+          row.status = 'expired';
+          row.lastError =
+            'login/get still accepts the cookie but Features rejects it (code 100)';
+          this.logger.warn('Session expired per Features probe');
+        }
       } else {
         row.status = 'expired';
         row.lastError = result.error ?? 'login/get returned login=false';

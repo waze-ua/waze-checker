@@ -72,6 +72,24 @@ const en = {
       description:
         'Alternate route-number street is bound to a city; it must be city-less',
     },
+    'avg-zone-not-flagged': {
+      label: 'Official average-speed zone not mapped',
+      description:
+        'Official average-speed control zone has no flagged Waze segments',
+    },
+    'avg-flag-without-zone': {
+      label: 'Average-speed flag without official zone',
+      description:
+        'Waze segment flagged for average-speed control outside any official zone',
+    },
+    'official-camera-missing': {
+      label: 'Official camera missing in Waze',
+      description: 'Official stationary camera has no Waze camera nearby',
+    },
+    'waze-camera-unofficial': {
+      label: 'Waze camera not in official registry',
+      description: 'Waze camera has no official stationary camera nearby',
+    },
   },
   problems: {
     title: 'Problems',
@@ -201,6 +219,24 @@ const ru: typeof en = {
       description:
         'Альтернативное имя-номер трассы привязано к городу, а должно быть без города',
     },
+    'avg-zone-not-flagged': {
+      label: 'Официальная зона средней скорости не отмечена',
+      description:
+        'У официальной зоны контроля средней скорости нет отмеченных сегментов в Waze',
+    },
+    'avg-flag-without-zone': {
+      label: 'Флаг средней скорости вне официальной зоны',
+      description:
+        'Сегмент отмечен контролем средней скорости вне официальной зоны',
+    },
+    'official-camera-missing': {
+      label: 'Официальная камера отсутствует в Waze',
+      description: 'У официальной камеры нет камеры Waze поблизости',
+    },
+    'waze-camera-unofficial': {
+      label: 'Камера Waze вне официального реестра',
+      description: 'У камеры Waze нет официальной камеры поблизости',
+    },
   },
   problems: {
     title: 'Проблемы',
@@ -329,6 +365,24 @@ const uk: typeof en = {
       label: 'Номер траси в альтернативі з містом',
       description:
         "Альтернативне ім'я-номер траси прив'язане до міста, а має бути без міста",
+    },
+    'avg-zone-not-flagged': {
+      label: 'Офіційна зона середньої швидкості не позначена',
+      description:
+        'В офіційної зони контролю середньої швидкості немає позначених сегментів у Waze',
+    },
+    'avg-flag-without-zone': {
+      label: 'Прапорець середньої швидкості поза офіційною зоною',
+      description:
+        'Сегмент позначено контролем середньої швидкості поза офіційною зоною',
+    },
+    'official-camera-missing': {
+      label: 'Офіційна камера відсутня у Waze',
+      description: 'В офіційної камери немає камери Waze поблизу',
+    },
+    'waze-camera-unofficial': {
+      label: 'Камера Waze поза офіційним реєстром',
+      description: 'У камери Waze немає офіційної камери поблизу',
     },
   },
   problems: {

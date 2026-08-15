@@ -17,6 +17,12 @@ import {
   UnpavedCheck,
   WithoutSpeedCheck,
 } from './checks/simple.checks';
+import {
+  AvgFlagWithoutZoneCheck,
+  AvgZoneNotFlaggedCheck,
+  OfficialCameraMissingCheck,
+  WazeCameraUnofficialCheck,
+} from './checks/camera.checks';
 
 const ALL_CHECKS = [
   SpeedInSettlementCheck,
@@ -31,6 +37,10 @@ const ALL_CHECKS = [
   NewSegmentCheck,
   StreetIdFragmentationCheck,
   RouteAlternateWithCityCheck,
+  AvgZoneNotFlaggedCheck,
+  AvgFlagWithoutZoneCheck,
+  OfficialCameraMissingCheck,
+  WazeCameraUnofficialCheck,
 ];
 
 @Module({

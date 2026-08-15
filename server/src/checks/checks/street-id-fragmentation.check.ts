@@ -93,8 +93,9 @@ export class StreetIdFragmentationCheck implements CheckDefinition {
       p.dup.street_id,
       p.canon.street_id,
     ]);
-    const adjacent: { dup_id: string; canon_id: string }[] = await this.ds.query(
-      `SELECT DISTINCT p.dup_id, p.canon_id
+    const adjacent: { dup_id: string; canon_id: string }[] =
+      await this.ds.query(
+        `SELECT DISTINCT p.dup_id, p.canon_id
        FROM (VALUES ${pairValues}) AS p(dup_id, canon_id)
        WHERE EXISTS (
          SELECT 1
@@ -106,8 +107,8 @@ export class StreetIdFragmentationCheck implements CheckDefinition {
          WHERE a.primary_street_id = p.dup_id
            AND a.deleted_at IS NULL
        )`,
-      pairParams,
-    );
+        pairParams,
+      );
     const adjacentSet = new Set(
       adjacent.map((a) => `${a.dup_id}|${a.canon_id}`),
     );

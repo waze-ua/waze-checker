@@ -73,6 +73,14 @@ function problemLocation(p: Problem): { place: string; info: string } {
         place,
         info: Array.isArray(d.alternates) ? d.alternates.join(', ') : '',
       }
+    case 'avg-zone-not-flagged':
+    case 'official-camera-missing':
+      return { place, info: String(d.officialTitle ?? '') }
+    case 'waze-camera-unofficial':
+      return {
+        place,
+        info: `${d.cameraType ?? 'camera'} ${d.cameraSpeed ?? ''}`.trim(),
+      }
     case 'street-id-fragmentation':
       return {
         place: (d.streetName as string) ?? place,

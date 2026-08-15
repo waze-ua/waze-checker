@@ -60,6 +60,7 @@ export class ChecksService {
   }
 
   private dedupeKey(code: string, f: CheckFinding): string {
+    if (f.dedupeId) return `${code}:${f.dedupeId}`;
     const ids = [f.segmentId, f.secondarySegmentId]
       .filter((v): v is string => v != null)
       .sort((a, b) => (BigInt(a) < BigInt(b) ? -1 : 1));

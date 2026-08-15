@@ -9,6 +9,7 @@ import type {
   WazeFeaturesResponse,
   WazeSegment,
 } from '../waze/waze-features.types';
+import { WazeCameraEntity } from '../cameras/waze-camera.entity';
 import { CityEntity } from './entities/city.entity';
 import { ConnectionEntity } from './entities/connection.entity';
 import { NodeEntity } from './entities/node.entity';
@@ -107,6 +108,8 @@ export class IngestService {
     private readonly cities: Repository<CityEntity>,
     @InjectRepository(ConnectionEntity)
     private readonly connections: Repository<ConnectionEntity>,
+    @InjectRepository(WazeCameraEntity)
+    private readonly cameras: Repository<WazeCameraEntity>,
     private readonly country: CountryConfigService,
   ) {}
 
@@ -136,6 +139,7 @@ export class IngestService {
     await this.upsertNodes(data, now);
     const { added, changed } = await this.upsertSegments(segs, now);
     await this.upsertConnections(data, now, keptIds);
+    await this.upsertCameras(data, bbox, now);
     const removed = await this.detectRemovals(bbox, now);
 
     // segmentCount drives saturation/empty-tile decisions — use the kept
@@ -403,6 +407,62 @@ export class IngestService {
         ]);
       }
     }
+  }
+
+  /** Upsert Waze cameras; field names are defensive (shape varies). */
+  private async upsertCameras(
+    data: WazeFeaturesResponse,
+    bbox: Bbox,
+    now: Date,
+  ) {
+    const objs =
+      (data.cameras as { objects?: Record<string, unknown>[] } | undefined)
+        ?.objects ?? [];
+    const rows: Partial<WazeCameraEntity>[] = [];
+    for (const c of objs) {
+      const geometry = c.geometry as
+        { type: string; coordinates: [number, number] } | undefined;
+      if (!geometry || geometry.type !== 'Point' || c.id == null) continue;
+      if (
+        !this.country.containsPoint(
+          geometry.coordinates[0],
+          geometry.coordinates[1],
+        )
+      ) {
+        continue;
+      }
+      const speedRaw = c.speed ?? c.speedLimit;
+      rows.push({
+        id: String(c.id),
+        type: (c.type as string | undefined) ?? null,
+        speed: typeof speedRaw === 'number' ? speedRaw : null,
+        geom: { type: 'Point', coordinates: geometry.coordinates },
+        raw: c,
+        firstSeenAt: now,
+        lastSeenAt: now,
+        deletedAt: null,
+      });
+    }
+    for (const part of chunked(rows, CHUNK)) {
+      if (!part.length) continue;
+      await this.cameras
+        .createQueryBuilder()
+        .insert()
+        .values(part as QueryDeepPartialEntity<WazeCameraEntity>[])
+        .orUpdate(
+          ['type', 'speed', 'geom', 'raw', 'last_seen_at', 'deleted_at'],
+          ['id'],
+        )
+        .execute();
+    }
+    // Cameras fully inside the bbox that were not confirmed disappear.
+    await this.cameras.query(
+      `UPDATE waze_cameras SET deleted_at = $1
+       WHERE deleted_at IS NULL
+         AND last_seen_at < $1
+         AND geom @ ST_MakeEnvelope($2, $3, $4, $5, 4326)`,
+      [now, bbox.west, bbox.south, bbox.east, bbox.north],
+    );
   }
 
   /**

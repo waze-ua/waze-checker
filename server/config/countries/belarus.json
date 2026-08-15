@@ -32,7 +32,11 @@
       "reverse-only",
       "new-segment",
       "street-id-fragmentation",
-      "route-alternate-with-city"
+      "route-alternate-with-city",
+      "avg-zone-not-flagged",
+      "avg-flag-without-zone",
+      "official-camera-missing",
+      "waze-camera-unofficial"
     ]
   }
 }

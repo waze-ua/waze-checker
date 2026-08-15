@@ -104,6 +104,8 @@ export class WazeClientService {
         v: '2',
         apiV2: 'true',
         roadTypes: opts.roadTypes.join(','),
+        cameras: 'true',
+        permanentHazards: 'true',
         zoomLevel: '17',
       });
       const url = `${this.base}/${this.server}/app/Features?${params}`;
