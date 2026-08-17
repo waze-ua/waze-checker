@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-08-17 — camera cross-check live + credential-less login
+
+- Official registry imported from speed-control.by (465 stationary, 72
+  avg-speed zones, 10 monitoring). Waze cameras harvested from
+  permanentHazards type 10 (818 SPEED, 150 RED_LIGHT, 4 BUS_LANE, 2 combo);
+  the legacy `cameras` collection is empty for Belarus.
+- Cross-check results (SPEED-only, ~400 m tolerance): 106 official cameras
+  missing in Waze, 313 Waze speed cameras без registry point, 8 unmapped
+  avg-speed zones (M-8/R-23/M-7), 65 stale avg-speed flags.
+- Session lifecycle solved: /login/get lies at end-of-life — validation now
+  probes Features; Playwright persistent-profile login (`npm run
+  waze:login`) + hourly headless cookie harvest keeps the session alive
+  with no stored credentials.
+- UI: explicit banner on missing/invalid API key.
+
 ## 2026-08-14 (evening) — full-detail Belarus scan + 12 checks live
 
 - Found and fixed the Features truncation trap: bboxes over ~0.08° silently
