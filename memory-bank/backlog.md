@@ -92,6 +92,15 @@ docs/waze-api.md):
   versa — fetch Features with `cameras=true`); (b) official average-speed
   zone whose overlapping Waze segments lack the average-speed camera flag
   (fwd/rev flags), and Waze-flagged segments outside any official zone.
+- PH2-012 EV charging station cross-check (user, 2026-08-17): compare Waze
+  charging-station venues against belcharge.by. Source verified live:
+  `POST https://belcharge.by/api/map/locations` with `{}` returns 1192
+  stations as JSON `{name, latitude, longitude, isActive, provider,
+  address, id}` (note: TLS chain is incomplete — fetch with relaxed CA or
+  bundle the intermediate). Requires venue ingestion first (PH2-007):
+  Features `venueLevel=3` returns venues; match category CHARGING_STATION
+  within ~150-300 m. Checks: official station missing in Waze; Waze
+  charging venue with no official station; inactive station still mapped.
 - PH2-010 "Rescan this tile now" action next to a problem — marks the
   covering scan tile pending and ticks it, so a fix made in WME resolves the
   problem immediately instead of waiting for the next full pass.
