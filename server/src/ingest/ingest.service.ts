@@ -409,15 +409,37 @@ export class IngestService {
     }
   }
 
-  /** Upsert Waze cameras; field names are defensive (shape varies). */
+  /**
+   * Upsert Waze enforcement cameras. In the current API the legacy
+   * `cameras` collection is empty (at least for Belarus) — cameras live in
+   * `permanentHazards` as type 10 (subTypes e.g. RED_LIGHT, speedLimit,
+   * direction, segmentId). Both sources are merged here.
+   */
   private async upsertCameras(
     data: WazeFeaturesResponse,
     bbox: Bbox,
     now: Date,
   ) {
-    const objs =
+    const legacy =
       (data.cameras as { objects?: Record<string, unknown>[] } | undefined)
         ?.objects ?? [];
+    const hazards = (
+      (
+        data.permanentHazards as
+          | { objects?: Record<string, unknown>[] }
+          | undefined
+      )?.objects ?? []
+    ).filter((h) => h.type === 10);
+    const objs = [
+      ...legacy,
+      ...hazards.map((h) => ({
+        ...h,
+        type: Array.isArray(h.subTypes) && h.subTypes.length
+          ? `HAZARD_CAMERA:${(h.subTypes as string[]).join('+')}`
+          : 'HAZARD_CAMERA',
+        speed: h.speedLimit,
+      })),
+    ];
     const rows: Partial<WazeCameraEntity>[] = [];
     for (const c of objs) {
       const geometry = c.geometry as

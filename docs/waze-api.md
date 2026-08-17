@@ -157,6 +157,28 @@ well (911 rows after a whole-country pass on 0.2° tiles). Verify the
 connections payload size on ≤0.08° tiles before building turn-based
 checks (withoutTurns / notConnected).
 
+## Cameras and permanent hazards (measured 2026-08-17, Belarus)
+
+- The legacy `cameras` collection (`cameras=true`) is **empty** country-wide.
+- Enforcement cameras live in `permanentHazards` (`permanentHazards=true`)
+  as **type 10**: `{id, geometry Point, type: 10, subTypes: ["RED_LIGHT"|…],
+  segmentId, direction: FWD|REV|BOTH, speedLimit, createdBy/On, …}`.
+  Near 8 of 10 sampled official speed-control.by cameras a type-10 hazard
+  exists (usually one per direction).
+- Other hazard types seen: 12 = very dense in city centers (traffic
+  lights/signs), 2 = frequent on residential streets (speed bumps), 7, 9,
+  10 — numeric mapping not published; verify per type before relying on it.
+- Hazards are also size-truncated like minor roads — an expired session or
+  an oversized bbox both return empty hazard lists WITHOUT an error, so
+  probe with a valid session on ≤0.08° windows only.
+
+## Session end-of-life quirk (observed 2026-08-15)
+
+A rolled `_web_session` can reach a state where `GET /login/get` still
+answers `login: true` while every Descartes request returns error code 100.
+Treat a small Features fetch as the authoritative session probe, never
+/login/get alone.
+
 ## Throttling
 
 Official limits are unknown. Operational experience shows ~100 ms delays
