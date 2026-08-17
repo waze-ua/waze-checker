@@ -7,8 +7,13 @@ import type {
   CheckFinding,
 } from '../check-definition';
 
-/** ~200 m point-to-camera match tolerance. */
-const CAMERA_MATCH_DEG = 0.002;
+/**
+ * ~400 m point-to-camera match tolerance — registry points are placed by
+ * road kilometrage and drift a few hundred meters from the actual device
+ * (measured: 461 Waze speed cameras within 220 m of an official point,
+ * 75 more between 220 and 400 m).
+ */
+const CAMERA_MATCH_DEG = 0.004;
 /** ~300 m zone-to-segment tolerance. */
 const ZONE_MATCH_DEG = 0.003;
 
@@ -155,6 +160,7 @@ export class OfficialCameraMissingCheck implements CheckDefinition {
          AND NOT EXISTS (
            SELECT 1 FROM waze_cameras wc
            WHERE wc.deleted_at IS NULL
+             AND wc.type ILIKE '%SPEED%'
              AND ST_DWithin(wc.geom, oc.geom, ${CAMERA_MATCH_DEG})
          )`,
       [ctx.bbox.west, ctx.bbox.south, ctx.bbox.east, ctx.bbox.north],
@@ -206,7 +212,7 @@ export class WazeCameraUnofficialCheck implements CheckDefinition {
        ) anchor
        WHERE wc.deleted_at IS NULL
          AND wc.geom && ST_MakeEnvelope($1, $2, $3, $4, 4326)
-         AND (wc.type IS NULL OR wc.type NOT ILIKE '%RED_LIGHT%')
+         AND wc.type ILIKE '%SPEED%'
          AND NOT EXISTS (
            SELECT 1 FROM official_cameras oc
            WHERE oc.kind = 'stationary'
