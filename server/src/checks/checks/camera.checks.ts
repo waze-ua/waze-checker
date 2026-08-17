@@ -170,8 +170,10 @@ export class OfficialCameraMissingCheck implements CheckDefinition {
 }
 
 /**
- * CH-13d: a Waze speed camera with no official stationary camera nearby —
- * candidate for review/removal.
+ * CH-13d: a Waze SPEED camera with no official stationary camera nearby —
+ * candidate for review/removal. speed-control.by lists only speed and
+ * average-speed enforcement, so red-light-only cameras are excluded from
+ * this comparison.
  */
 @Injectable()
 export class WazeCameraUnofficialCheck implements CheckDefinition {
@@ -204,6 +206,7 @@ export class WazeCameraUnofficialCheck implements CheckDefinition {
        ) anchor
        WHERE wc.deleted_at IS NULL
          AND wc.geom && ST_MakeEnvelope($1, $2, $3, $4, 4326)
+         AND (wc.type IS NULL OR wc.type NOT ILIKE '%RED_LIGHT%')
          AND NOT EXISTS (
            SELECT 1 FROM official_cameras oc
            WHERE oc.kind = 'stationary'
