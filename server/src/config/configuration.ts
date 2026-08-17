@@ -20,6 +20,8 @@ export interface AppConfig {
   /** Quad-split a tile when a fetch returns at least this many segments. */
   scannerSaturatedAt: number;
   maxQuadDepth: number;
+  /** Persistent Chromium profile for credential-less session renewal. */
+  wazeBrowserProfileDir: string;
 }
 
 export default (): AppConfig => ({
@@ -47,5 +49,6 @@ export default (): AppConfig => ({
     100,
     Number(process.env.SCANNER_SATURATED_AT ?? 3000),
   ),
+  wazeBrowserProfileDir: process.env.WAZE_BROWSER_PROFILE_DIR ?? '',
   maxQuadDepth: Math.max(0, Number(process.env.MAX_QUAD_DEPTH ?? 8)),
 });

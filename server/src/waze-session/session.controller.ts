@@ -8,6 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiKeyGuard } from '../common/api-key.guard';
+import { BrowserSessionService } from './browser-session.service';
 import { WazeSessionService } from './waze-session.service';
 
 interface SetSessionDto {
@@ -18,7 +19,16 @@ interface SetSessionDto {
 @Controller('session')
 @UseGuards(ApiKeyGuard)
 export class SessionController {
-  constructor(private readonly sessions: WazeSessionService) {}
+  constructor(
+    private readonly sessions: WazeSessionService,
+    private readonly browser: BrowserSessionService,
+  ) {}
+
+  /** Harvest a fresh cookie from the persistent browser profile. */
+  @Post('browser-refresh')
+  browserRefresh() {
+    return this.browser.refreshFromBrowser();
+  }
 
   @Get('status')
   status() {

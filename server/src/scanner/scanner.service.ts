@@ -55,6 +55,10 @@ export class ScannerService implements OnApplicationBootstrap {
   ) {}
 
   onApplicationBootstrap() {
+    if (process.env.SCANNER_DISABLED === '1') {
+      this.logger.log('Scanner disabled (SCANNER_DISABLED=1)');
+      return;
+    }
     const cronExpr = this.config.get<string>('scanCron') ?? '';
     if (cronExpr.trim()) {
       const job = new CronJob(cronExpr.trim(), () => void this.runTick());
