@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
-import { api, getApiKey, type SessionStatus } from '@/lib/api'
+import { api, ApiError, getApiKey, type SessionStatus } from '@/lib/api'
 
 const LANGS = [
   { code: 'en', label: 'EN' },
@@ -19,12 +19,28 @@ const LANGS = [
 
 function SessionBanner() {
   const { t } = useTranslation()
+  const hasKey = !!getApiKey()
   const session = useQuery({
     queryKey: ['session'],
     queryFn: () => api<SessionStatus>('/session/status'),
     refetchInterval: 60_000,
-    enabled: !!getApiKey(),
+    enabled: hasKey,
+    retry: (count, error) =>
+      !(error instanceof ApiError && error.status === 401) && count < 2,
   })
+  const badKey =
+    !hasKey ||
+    (session.error instanceof ApiError && session.error.status === 401)
+  if (badKey) {
+    return (
+      <div className="border-b border-destructive/30 bg-destructive/10 px-4 py-2 text-center text-sm text-destructive">
+        {t('banner.badApiKey')}{' '}
+        <Link to="/settings" className="font-medium underline">
+          {t('banner.goSettingsKey')}
+        </Link>
+      </div>
+    )
+  }
   const s = session.data
   if (!s || s.status === 'active') return null
   return (

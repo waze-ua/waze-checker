@@ -18,6 +18,8 @@ const en = {
   banner: {
     sessionDead: 'Waze session is {{status}} — scanning is paused.',
     goSettings: 'Paste a fresh cookie in Settings',
+    badApiKey: 'API key is missing or invalid — requests are rejected.',
+    goSettingsKey: 'Set the key in Settings',
   },
   status: { open: 'open', approved: 'approved', resolved: 'resolved' },
   checks: {
@@ -165,6 +167,8 @@ const ru: typeof en = {
   banner: {
     sessionDead: 'Сессия Waze: {{status}} — сканирование приостановлено.',
     goSettings: 'Вставьте свежий cookie в Настройках',
+    badApiKey: 'API-ключ отсутствует или неверен — запросы отклоняются.',
+    goSettingsKey: 'Задайте ключ в Настройках',
   },
   status: { open: 'открыта', approved: 'принята', resolved: 'решена' },
   checks: {
@@ -312,6 +316,8 @@ const uk: typeof en = {
   banner: {
     sessionDead: 'Сесія Waze: {{status}} — сканування призупинено.',
     goSettings: 'Вставте свіжий cookie в Налаштуваннях',
+    badApiKey: 'API-ключ відсутній або невірний — запити відхиляються.',
+    goSettingsKey: 'Задайте ключ у Налаштуваннях',
   },
   status: { open: 'відкрита', approved: 'прийнята', resolved: 'вирішена' },
   checks: {
