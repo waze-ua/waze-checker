@@ -5,3 +5,7 @@ node_modules/
 
 .env
 cookie*.txt
+# Production deploy — VPS-local secrets and the Chromium profile
+deploy/.env.prod
+deploy/data/
+server/data/

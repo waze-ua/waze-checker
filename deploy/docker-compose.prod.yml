@@ -1,0 +1,62 @@
+name: waze-checker
+
+services:
+  api:
+    image: ${WAZE_CHECKER_IMAGE:-ghcr.io/waze-ua/waze-checker:latest}
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+    container_name: waze-checker-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      PORT: 3000
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY}
+      COUNTRY: ${COUNTRY:-belarus}
+      WAZE_BASE: ${WAZE_BASE:-https://www.waze.com}
+      WAZE_SERVER: ${WAZE_SERVER:-row-Descartes}
+      REQUEST_DELAY_MS: ${REQUEST_DELAY_MS:-150}
+      HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-45000}
+      SCAN_CRON: ${SCAN_CRON:-}
+      SCAN_FULL_PASS_DAYS: ${SCAN_FULL_PASS_DAYS:-7}
+      SCAN_TILES_PER_RUN: ${SCAN_TILES_PER_RUN:-1}
+      SCAN_RESCAN_AFTER_MS: ${SCAN_RESCAN_AFTER_MS:-604800000}
+      SCANNER_SATURATED_AT: ${SCANNER_SATURATED_AT:-3000}
+      MAX_QUAD_DEPTH: ${MAX_QUAD_DEPTH:-8}
+      WAZE_BROWSER_PROFILE_DIR: /app/data/waze-profile
+    volumes:
+      # Persistent Chromium profile for credential-less session renewal.
+      - ./data/waze-profile:/app/data/waze-profile
+    networks:
+      - postgres_app-network
+      - default
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  web:
+    image: ${WAZE_CHECKER_WEB_IMAGE:-ghcr.io/waze-ua/waze-checker-web:latest}
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    container_name: waze-checker-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${HOST_HTTP_PORT:-8098}:80'
+    networks:
+      - default
+
+networks:
+  postgres_app-network:
+    external: true
+    name: postgres_app-network

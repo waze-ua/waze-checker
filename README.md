@@ -43,3 +43,23 @@ cd web && npm install && npm run dev
 # Full stack
 docker compose up
 ```
+
+## Production deploy — waze-checker.ster.by
+
+Runs on the VPS (`ster@95.128.71.94`) next to the sibling waze apps, using the
+shared PostGIS container `main-postgres` (Docker network `postgres_app-network`).
+
+- Host: `/home/ster/waze-checker` (branch `rewrite`), compose in `deploy/`.
+- GitHub Actions (`.github/workflows/deploy.yml`) builds `ghcr.io/waze-ua/waze-checker`
+  (API) and `ghcr.io/waze-ua/waze-checker-web` (nginx + SPA) on every push to
+  `rewrite` that touches `server/`, `web/` or `deploy/`, then SSHes to the VPS and
+  runs `deploy/deploy.sh`.
+- VPS secrets in `deploy/.env.prod` (not committed): `DATABASE_URL`, `ADMIN_API_KEY`,
+  `HOST_HTTP_PORT=8098`.
+- Host nginx vhost `deploy/nginx-waze-checker.conf` proxies 443 → `127.0.0.1:8098`;
+  the web container serves the SPA and proxies `/api/` to the API container.
+  Install the vhost and certificate once with `deploy/install-nginx.sh` (needs sudo).
+- Database `waze_checker_by` with role `waze_checker` is created once on
+  `main-postgres`; migrations run automatically on API container start.
+- Waze session: paste `_web_session` in Settings, or copy the persistent Chromium
+  profile to `deploy/data/waze-profile` so hourly headless renewal works.

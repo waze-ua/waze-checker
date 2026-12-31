@@ -420,23 +420,24 @@ export class IngestService {
     bbox: Bbox,
     now: Date,
   ) {
-    const legacy =
+    const legacy: Record<string, unknown>[] =
       (data.cameras as { objects?: Record<string, unknown>[] } | undefined)
         ?.objects ?? [];
-    const hazards = (
+    const hazards: Record<string, unknown>[] = (
       (
         data.permanentHazards as
           | { objects?: Record<string, unknown>[] }
           | undefined
       )?.objects ?? []
     ).filter((h) => h.type === 10);
-    const objs = [
+    const objs: Record<string, unknown>[] = [
       ...legacy,
       ...hazards.map((h) => ({
         ...h,
-        type: Array.isArray(h.subTypes) && h.subTypes.length
-          ? `HAZARD_CAMERA:${(h.subTypes as string[]).join('+')}`
-          : 'HAZARD_CAMERA',
+        type:
+          Array.isArray(h.subTypes) && h.subTypes.length
+            ? `HAZARD_CAMERA:${(h.subTypes as string[]).join('+')}`
+            : 'HAZARD_CAMERA',
         speed: h.speedLimit,
       })),
     ];
