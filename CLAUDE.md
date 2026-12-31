@@ -29,28 +29,26 @@ product lives on `main`; this branch (`rewrite`) contains the new product.
 - Migrations: `cd server && npm run migration:run`
 - Web: `cd web && npm run dev` / `npm run lint` / `npm test` / `npm run build`
 
-## Workflow — Memory Bank commands
+## Workflow — Memory Bank
 
-State lives in `memory-bank/` (tasks.md, activeContext.md, progress.md,
-projectbrief.md, techContext.md, systemPatterns.md, productContext.md,
-backlog.md, creative/, reflection/, archive/). Commands live in
-`.claude/commands/` and pin their own model in frontmatter.
+The standalone `ixxvivxxi/memory-bank` bundle (v0.3.1) is installed: procedures in
+`.agents/skills/mb-*`, runner in `.agents/memory-bank/scripts/mb-run.py`, project
+adapter in `memory-bank/workflow.md`. State lives in `memory-bank/` (tasks.md,
+activeContext.md, progress.md, backlog.md, workflow.md, archive/); the runner is
+the only writer of `memory-bank/.run/`.
 
-| Command | Model | Purpose |
-|---|---|---|
-| `/van` | sonnet | Entry point: init/refresh context, assess complexity, route |
-| `/plan` | opus | Detailed implementation plan for L2–L4 tasks |
-| `/creative` | opus | Design decisions for components flagged in planning |
-| `/build` | sonnet | Implement according to the plan |
-| `/reflect` | haiku | Post-build review and lessons |
-| `/archive` | haiku | Archive completed task docs |
-| `/autopilot` | sonnet | Orchestrate the full chain for a task |
-| `/focus` | sonnet | Load minimal context for a narrow task |
-| `/promote` | sonnet | Promote backlog items into tasks |
+| Command | Purpose |
+|---|---|
+| `mb-go <ID or description>` | Start one task and route it through VAN→…→ARCHIVE |
+| `mb-status` | Read-only: active run, stage, checks, next action |
+| `mb-gate <decision> [comment]` | Record an explicit decision on the open gate |
+| `mb-resume` | Continue the run from disk |
+| `mb-focus` / `mb-remaining` | Read-only: focus and full inventory |
+| `mb-autopilot <scope>` | Unattended batch over an explicit scope |
 
-Complexity routes: L1 fix → `/van` → `/build`; L2 → `/van` → `/plan` →
-`/build`; L3–L4 → `/van` → `/plan` → `/creative` → `/build` → `/reflect` →
-`/archive`.
+Backlog IDs: `TD-NNN` (tech debt) and `FI-NNN` (feature ideas). The checks
+roadmap (`CH-NN`) and Phase 2 queue (`PH2-NNN`) stay in `memory-bank/backlog.md`.
+Upgrade check: `python3 .agents/memory-bank/scripts/check-updates.py .`.
 
 ## Reference material
 

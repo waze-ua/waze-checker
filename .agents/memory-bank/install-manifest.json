@@ -1,0 +1,112 @@
+{
+  "bundle_sha256": "c276ed061a4e9636bceea6cd5f9f015f61e886c4de01a1252f59128ca58de7a2",
+  "files": {
+    ".agents/memory-bank/schemas/review.schema.json": {
+      "mode": 420,
+      "sha256": "21b0919264c6452987acafea752dde9cf398e3f5d663a4dd61656137fe8fb74c"
+    },
+    ".agents/memory-bank/schemas/routes.json": {
+      "mode": 420,
+      "sha256": "f58dfbb4d50c58ba1ffbbdd7e3bad8ec815d006dc6b46520f90c40e8669fc362"
+    },
+    ".agents/memory-bank/schemas/run.schema.json": {
+      "mode": 420,
+      "sha256": "f918c968511c9e21aa34859f1024479b37032094314d46d24d2ed17403f6c291"
+    },
+    ".agents/memory-bank/scripts/check-backlog.py": {
+      "mode": 493,
+      "sha256": "c090f27376a9f7ab258b71c796f7b94b41d1fe6eb01b44d7449f7703a607beb7"
+    },
+    ".agents/memory-bank/scripts/check-updates.py": {
+      "mode": 493,
+      "sha256": "91f2f16b73abcb9b6260002637a9573ce663f2ed41d1aeebc248cd49e12dc179"
+    },
+    ".agents/memory-bank/scripts/mb-run.py": {
+      "mode": 493,
+      "sha256": "14c7bc0fb2ef81e02967a833b872146c3acda04c86637320a256ed8fd6da504b"
+    },
+    ".agents/skills/mb-archive/SKILL.md": {
+      "mode": 420,
+      "sha256": "5cc35c59332c7c4ab0e3282a684341ce0e056bc42b42301d821212844aab2bca"
+    },
+    ".agents/skills/mb-autopilot/SKILL.md": {
+      "mode": 420,
+      "sha256": "174792b4a183e7dc76e6646bbc61d833d7dd64e72238f94497ff9471bcefca1e"
+    },
+    ".agents/skills/mb-build/SKILL.md": {
+      "mode": 420,
+      "sha256": "40867c959e040d79a434dbb2d4fbde7844e3c999baacc783bf03fd8ca9393f5f"
+    },
+    ".agents/skills/mb-creative/SKILL.md": {
+      "mode": 420,
+      "sha256": "eb133de4fd6939c0792cc2f4cae5f11625eee85ec44910c9eb3d62be58931fae"
+    },
+    ".agents/skills/mb-feature/SKILL.md": {
+      "mode": 420,
+      "sha256": "68d888dbf8f0b68ac139d95776e7f07df7efa27085d437ade76c0a6387acf901"
+    },
+    ".agents/skills/mb-focus/SKILL.md": {
+      "mode": 420,
+      "sha256": "1081d87dd50f0c98e3f93e333296b4aa5aa6afbd2ba876e8fdae264ff5e87f37"
+    },
+    ".agents/skills/mb-gate/SKILL.md": {
+      "mode": 420,
+      "sha256": "5d43a3e94875053ba1dae0e36054aa472240867724792642dd6a02f3678ffd1b"
+    },
+    ".agents/skills/mb-go/SKILL.md": {
+      "mode": 420,
+      "sha256": "c211d2348682d899589424bc73189b798883b3631c85a791176a170996bfbf7d"
+    },
+    ".agents/skills/mb-plan/SKILL.md": {
+      "mode": 420,
+      "sha256": "2a116c28e1de2256146a5bd1d97c5e198e72aa535ffd25a467fa37f05d2147fe"
+    },
+    ".agents/skills/mb-reflect/SKILL.md": {
+      "mode": 420,
+      "sha256": "7429bf98d8a039f97b6b9f378dc2fad0e02475a6049e05fece0ac9ff1a45a72f"
+    },
+    ".agents/skills/mb-remaining/SKILL.md": {
+      "mode": 420,
+      "sha256": "01b87cc34cdf2ac3340370123be5ac9513500764b32b7ab2ea1cc394dfaf3666"
+    },
+    ".agents/skills/mb-resume/SKILL.md": {
+      "mode": 420,
+      "sha256": "63fba511298b0a7fc78c8fe560bb58c79c5fcbe7c3a917bdfd5fa992080f486f"
+    },
+    ".agents/skills/mb-status/SKILL.md": {
+      "mode": 420,
+      "sha256": "a4b4cd875fb433d134338346de45d4e89ba7b432d30dd810216f4294b23567f2"
+    },
+    ".agents/skills/mb-van/SKILL.md": {
+      "mode": 420,
+      "sha256": "89f33bf797b9a8215717cb23513ef036895d4173630ed88df44398b494a6cd04"
+    },
+    ".pi/prompts/mb-autopilot.md": {
+      "mode": 420,
+      "sha256": "199433d35ce7d618d68c836d7877f7d01e17176908106915bd62439a40af6fc3"
+    },
+    ".pi/prompts/mb-gate.md": {
+      "mode": 420,
+      "sha256": "c8c869ec7ffb51f4efa2e1172e550fb37bd75e6ff28dc86dde47f4887efc3830"
+    },
+    ".pi/prompts/mb-go.md": {
+      "mode": 420,
+      "sha256": "0c440f03556ead962fdc738fe85e4df15cce753c1f8032150fa31962eaefa92e"
+    },
+    ".pi/prompts/mb-resume.md": {
+      "mode": 420,
+      "sha256": "83b0a7ec8f25f9ca3b2bc05af20d8b792cd2e95f691edc5d337d78e0c7985455"
+    },
+    ".pi/prompts/mb-status.md": {
+      "mode": 420,
+      "sha256": "aa6bc0dc6d20062fead3d3a78d9fd0b332998bc5b9c33ddc8a2d42271525d060"
+    }
+  },
+  "release": {
+    "checkout_commit": "0cefc0e3d052fc33736f9fc9c8ca8797e5ef4bc4",
+    "checkout_dirty": false,
+    "repository": "https://github.com/ixxvivxxi/memory-bank.git",
+    "version": "0.3.1"
+  },
+  "version": 2
+}
