@@ -91,9 +91,13 @@ Memory Bank workflow. The reusable procedures live in `.agents/skills/mb-*/SKILL
 
 ### Phases and deployment
 
-- M0–M7 (MVP) are done. Full-country Belarus scan runs locally; the country grid is 0.08° tiles
-  (~4 760 tiles incl. splits), never enumerate with larger bboxes — Waze silently drops minor roads.
-- Production deploy to `waze-scanner.ster.by` is postponed until the user asks; do not deploy without it.
+- M0–M7 (MVP) are done. The country grid is 0.08° tiles (~4 760 tiles incl. splits), never enumerate
+  with larger bboxes — Waze silently drops minor roads.
+- Production runs on the VPS as `waze-checker.ster.by` (compose in `deploy/`, images built by
+  `.github/workflows/deploy.yml`, auto-deploy on push to `rewrite` touching `server/`, `web/` or
+  `deploy/`). GHCR packages are private: the VPS deploy job pulls only after `docker login ghcr.io`,
+  otherwise `deploy.sh` builds locally. Runtime secrets live only in the VPS `deploy/.env.prod`.
+- Host nginx vhost + certificate are installed once with `sudo ~/waze-checker/deploy/install-nginx.sh`.
 
 ## Waze politeness contract
 

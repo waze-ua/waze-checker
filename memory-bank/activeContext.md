@@ -8,14 +8,23 @@ runner in `.agents/memory-bank/scripts/mb-run.py`, adapter in
 `memory-bank/workflow.md`. Start a task with `mb-go <ID>` or inspect with
 `mb-status` / `mb-focus`.
 
-## Last state (2026-08-17)
+## Last state (2026-12-31)
 
+- Production instance is deployed on the VPS: `waze-checker.ster.by` →
+  `127.0.0.1:8098` (`waze-checker-web` + `waze-checker-api`, both healthy),
+  database `waze_checker_by` on the shared `main-postgres`, 4656 pending scan
+  tiles seeded. GitHub Actions builds GHCR images and deploys on `rewrite`
+  pushes; secrets `DEPLOY_*` are set in the repo, runtime secrets only in
+  `/home/ster/waze-checker/deploy/.env.prod` (admin key also in
+  `~/.waze-checker-admin-key.txt`).
+- Host nginx vhost + Let's Encrypt for the domain are not installed yet
+  (needs sudo: `~/waze-checker/deploy/install-nginx.sh`).
+- Waze session is `invalid`: the uploaded browser profile is logged out;
+  paste a fresh `_web_session` in Settings. Headless Chromium now ships in
+  the API image and the browser-refresh endpoint runs.
 - Camera cross-check (PH2-011) is done: 106 official speed cameras missing in
   Waze, 313 Waze cameras with no registry point, 8 unmapped average-speed
   zones, 65 stale avg-speed flags.
-- Session lifecycle is solved without stored credentials: persistent browser
-  profile (`npm run waze:login`) + hourly headless cookie harvest; validation
-  probes Features.
 - Nothing is running locally right now (no DB container, no API on :3000).
 
 ## How to run locally

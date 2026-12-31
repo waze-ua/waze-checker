@@ -1,5 +1,28 @@
 # Progress
 
+## 2026-12-31 — production deploy to waze-checker.ster.by
+
+- `deploy/` (compose: API + web on the shared `postgres_app-network`,
+  `waze-checker-web` on `127.0.0.1:8098`, `waze-checker-api` with the
+  persistent Chromium profile volume) and `.github/workflows/deploy.yml`
+  (build/push GHCR images on `rewrite` pushes, then SSH-deploy).
+- GitHub Actions secrets `DEPLOY_HOST`/`DEPLOY_USER`/`DEPLOY_SSH_KEY` set on
+  `waze-ua/waze-checker`; runtime secrets live only in the VPS
+  `deploy/.env.prod` (`DATABASE_URL`, `ADMIN_API_KEY`).
+- Database `waze_checker_by` (role `waze_checker`, PostGIS 3.4) created on
+  `main-postgres`; migrations run on API container start; seed grid of 4656
+  tiles inserted (0.08°).
+- API image now ships headless Chromium (`server/Dockerfile` installs the
+  playwright-core shell + shared libs); browser-refresh endpoint works and
+  returns `invalid` because the uploaded August browser profile is logged
+  out — a fresh `_web_session` is needed in Settings.
+- GHCR packages are private; the VPS deploy job cannot pull without
+  `docker login ghcr.io`, so `deploy.sh` falls back to a local build on the
+  VPS (works, ~5 min per deploy).
+- Host nginx vhost + Let's Encrypt still to be installed with sudo
+  (`~/waze-checker/deploy/install-nginx.sh`); until then the domain serves
+  the default vhost.
+
 ## 2026-08-17 — camera cross-check live + credential-less login
 
 - Official registry imported from speed-control.by (465 stationary, 72
