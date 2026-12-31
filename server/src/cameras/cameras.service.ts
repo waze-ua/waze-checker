@@ -21,7 +21,7 @@ const CONSTRUCTOR_MAPS: Record<OfficialCameraKind, string> = {
 const ROUTE_RE = /[МMРPЕEНH]-?\d+/u;
 
 interface ConstructorFeature {
-  type: 'placemark' | 'line' | string;
+  type: string;
   title?: string;
   coordinates?: [number, number];
   geometry?: { type: string; coordinates: unknown };

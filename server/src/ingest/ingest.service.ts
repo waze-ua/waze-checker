@@ -426,8 +426,7 @@ export class IngestService {
     const hazards: Record<string, unknown>[] = (
       (
         data.permanentHazards as
-          | { objects?: Record<string, unknown>[] }
-          | undefined
+          { objects?: Record<string, unknown>[] } | undefined
       )?.objects ?? []
     ).filter((h) => h.type === 10);
     const objs: Record<string, unknown>[] = [
@@ -455,8 +454,9 @@ export class IngestService {
         continue;
       }
       const speedRaw = c.speed ?? c.speedLimit;
+      const id = c.id as string | number;
       rows.push({
-        id: String(c.id),
+        id: typeof id === 'number' ? String(id) : id,
         type: (c.type as string | undefined) ?? null,
         speed: typeof speedRaw === 'number' ? speedRaw : null,
         geom: { type: 'Point', coordinates: geometry.coordinates },
