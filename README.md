@@ -53,7 +53,11 @@ shared PostGIS container `main-postgres` (Docker network `postgres_app-network`)
 - GitHub Actions (`.github/workflows/deploy.yml`) builds `ghcr.io/waze-ua/waze-checker`
   (API) and `ghcr.io/waze-ua/waze-checker-web` (nginx + SPA) on every push to
   `rewrite` that touches `server/`, `web/` or `deploy/`, then SSHes to the VPS and
-  runs `deploy/deploy.sh`.
+  runs `deploy/deploy.sh`. The GHCR packages are private, so the VPS pulls them
+  only after `docker login ghcr.io`; without a login `deploy.sh` falls back to a
+  local `docker compose build`.
+- The API image ships a headless Chromium (playwright-core browser + shared
+  libraries) for hourly credential-less Waze session renewal from the profile.
 - VPS secrets in `deploy/.env.prod` (not committed): `DATABASE_URL`, `ADMIN_API_KEY`,
   `HOST_HTTP_PORT=8098`.
 - Host nginx vhost `deploy/nginx-waze-checker.conf` proxies 443 → `127.0.0.1:8098`;
